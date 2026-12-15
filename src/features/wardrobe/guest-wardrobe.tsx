@@ -1,0 +1,34 @@
+"use client";
+
+import { createContext, useContext, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import type { Item, Selection, Style, Weather } from "../styling/engine";
+import { sampleBody, type Measurements } from "../avatar/measurements";
+
+type StudioDraft = { owner: string | null; selection: Selection; locked: Selection; style: Style; weather: Weather };
+type Setter<T> = Dispatch<SetStateAction<T>>;
+const GuestWardrobeContext = createContext<{
+  items: Item[];
+  setItems: Setter<Item[]>;
+  body: Measurements;
+  setBody: Setter<Measurements>;
+  mannequin: boolean;
+  setMannequin: Setter<boolean>;
+  studioDraft: StudioDraft | null;
+  setStudioDraft: Setter<StudioDraft | null>;
+} | null>(null);
+
+export function GuestWardrobeProvider({ children }: { children: ReactNode }) {
+  const [items, setItems] = useState<Item[]>([]);
+  const [body, setBody] = useState(sampleBody);
+  const [mannequin, setMannequin] = useState(true);
+  const [studioDraft, setStudioDraft] = useState<StudioDraft | null>(null);
+  return <GuestWardrobeContext.Provider value={{
+    items, setItems, body, setBody, mannequin, setMannequin, studioDraft, setStudioDraft,
+  }}>{children}</GuestWardrobeContext.Provider>;
+}
+
+export function useGuestWardrobe() {
+  const context = useContext(GuestWardrobeContext);
+  if (!context) throw new Error("Guest wardrobe requires its client provider.");
+  return context;
+}
