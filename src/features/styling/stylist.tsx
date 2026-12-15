@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createAuthClient } from "better-auth/react";
 import { useRef, useState, type FormEvent } from "react";
+import { usePhotos } from "../photo/photos";
 import { sampleBody } from "../avatar/measurements";
 import { OutfitPreview } from "../avatar/outfit-preview";
 import { FootwearSizeGuide } from "../sizing/footwear-size-guide";
@@ -30,6 +31,7 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
   accountUnavailable: boolean;
   inspiration?: Inspiration;
 }) {
+  const photos = usePhotos();
   const [isDemo, setIsDemo] = useState(startWithDemo);
   const { items: guestItems, setItems: setGuestItems, studioDraft, setStudioDraft, setBody, setMannequin } = useGuestWardrobe();
   const [savedItems, setSavedItems] = useState(account?.items ?? []);
@@ -98,6 +100,7 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
       const result = await auth.signOut();
       if (result.error) throw new Error("sign-out failed");
       setSavedItems([]);
+      photos.clear();
       setBody(sampleBody);
       setMannequin(true);
       setStudioDraft(null);
@@ -167,6 +170,7 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
     } else {
       setGuestItems(old => editingId ? old.map(existing => existing.id === editingId ? item : existing) : [...old, item]);
     }
+    if (existing && (existing.slot !== item.slot || existing.color !== item.color)) photos.forget(existing.id);
     if (!locked[item.slot] || locked[item.slot] === item.id) setSelected({ ...selected, [item.slot]: item.id });
     resetDraft();
     invalidate();
@@ -202,6 +206,7 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
       setGuestItems(old => old.filter(existing => existing.id !== item.id));
     }
     invalidate();
+    photos.forget(item.id);
     setMessage(`${item.name} dihapus.`);
     if (editingId === item.id) resetDraft();
   }
@@ -297,10 +302,12 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
           {(isDemo || !missingSlot) && actions}
           {!isDemo && <form className="item-form" onSubmit={saveItem} aria-label="Form pakaian">
             <h3>{editingId ? "Edit pakaian" : "Tambah pakaian"}</h3>
+            {editingId && photos.saved[editingId] && <p className="privacy-note">Mengubah kategori atau warna akan menghapus tekstur foto.</p>}
+            {!editingId && <Link href="/studio" className="inline-link">Coba foto pakaian di studio 3D</Link>}
             <label>Nama pakaian<input ref={itemName} name="name" value={draft.name} maxLength={60} required placeholder="Misalnya, kemeja putih favorit" onChange={event => setDraft({ ...draft, name: event.target.value, slot: draftSlot })} /></label>
             <div className="form-grid">
               <label>Kategori<select value={draftSlot} onChange={event => setDraft({ ...draft, slot: event.target.value as Slot })}>{slots.map(slot => <option value={slot} key={slot}>{slotNames[slot]}</option>)}</select></label>
-              <label>Warna<select value={draft.color} onChange={event => setDraft({ ...draft, color: event.target.value, slot: draftSlot })}>{Object.entries(colors).map(([name, color]) => <option value={color} key={color}>{name}</option>)}</select></label>
+              <label>Warna<select value={draft.color} onChange={event => setDraft({ ...draft, color: event.target.value, slot: draftSlot })}>{!Object.values(colors).includes(draft.color) && <option value={draft.color}>Warna foto ({draft.color})</option>}{Object.entries(colors).map(([name, color]) => <option value={color} key={color}>{name}</option>)}</select></label>
             </div>
             <details ref={itemDetails} className="item-details">
               <summary>Detail gaya dan cuaca</summary>

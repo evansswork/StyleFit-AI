@@ -14,6 +14,8 @@ import { garmentTemplate } from "../avatar/garment-template";
 import { useGuestWardrobe } from "../wardrobe/guest-wardrobe";
 import { fitsContext, slotNames, slots, type Item, type Selection, type Style, type Weather } from "../styling/engine";
 import { changeDemoContext, demoHref, demoItems, preset, type DemoState } from "./data";
+import { ChoosePhoto, fittingItem, PhotoEditor } from "../photo/editor";
+import { PhotoThumb, usePhotos } from "../photo/photos";
 import { AddGarment } from "./add-garment";
 import { Stage } from "./stage";
 
@@ -29,6 +31,8 @@ const panels = [
 ] as const;
 
 function Thumbnail({ item }: { item: Item }) {
+  const photo = usePhotos().saved[item.id];
+  if (photo) return <PhotoThumb image={photo.front} label={"Foto " + item.name} />;
   const src = 'url("/avatar/pieces/' + garmentTemplate(item) + '.webp")';
   return <span className="piece-image" role="img" aria-label={"Ilustrasi " + item.name}
     style={{ maskImage: src, backgroundImage: src, backgroundColor: item.color }} />;
@@ -61,6 +65,15 @@ export function DemoStudio({ account, accountsEnabled, unavailable }: {
   const filtered = collection.filter(item => category === "all" || item.slot === category);
   const worn = slots.flatMap(slot => collection.filter(item => item.id === state.selected[slot]));
   const owner = account?.id ?? null;
+  const photos = usePhotos();
+  const trial = photos.draft && fittingItem(photos.draft);
+  const blocked = !!trial && personal.locked.includes(trial.slot);
+  const current = own ? worn : wardrobe.filter(item => personal.selected[item.slot] === item.id);
+  const preview = trial && !blocked ? [
+    ...current.filter(item => item.slot !== trial.slot &&
+      !(trial.slot === "top" && item.slot === "outer" && !personal.locked.includes("outer"))),
+    trial,
+  ] : worn;
 
   function changeContext(style: Style, weather: Weather) {
     if (demo.style === style && demo.weather === weather) return;
@@ -85,11 +98,16 @@ export function DemoStudio({ account, accountsEnabled, unavailable }: {
   function added(item: Item, items?: Item[]) {
     if (items) setSaved(items);
     const locked = personal.locked.includes(item.slot);
-    if (!locked) setPersonal({ ...personal, weather: item.slot === "outer" ? "cool" : personal.weather,
-      selected: { ...personal.selected, [item.slot]: item.id } });
+    if (!locked) {
+      const selected = { ...personal.selected, [item.slot]: item.id };
+      if (trial && item.slot === "top" && !personal.locked.includes("outer")) delete selected.outer;
+      setPersonal({ ...personal, weather: selected.outer ? "cool" : "tropical", selected });
+    }
+    setPanel("collection");
     setOwn(true);
     setCategory("all");
-    setMessage(locked ? "Tersimpan. Lepas kunci untuk memakainya." : item.name + " ditambahkan dan dipakai.");
+    if (wardrobe.some(record => record.id === item.id)) setMessage("Foto diterapkan ke " + item.name + ".");
+    else setMessage(locked ? "Tersimpan. Lepas kunci untuk memakainya." : item.name + " ditambahkan dan dipakai.");
   }
   function handoff() {
     if (!own) return;
@@ -98,13 +116,18 @@ export function DemoStudio({ account, accountsEnabled, unavailable }: {
       locked: Object.fromEntries(personal.locked.map(slot => [slot, selection[slot]])) });
   }
 
-  return <div className="fitting-room" data-panel={panel}>
+  return <div className="fitting-room" data-panel={photos.draft ? "photo" : panel}>
     <SiteHeader profile={accountsEnabled ? account?.name ?? "Masuk" : null} />
     <main id="main" className="room-layout">
       <h1 className="sr-only">Studio 3D StyleFit</h1>
       <div className="room-settings">
         <BodyControls />
-        <div className="outfit-tools">
+        {photos.draft && <section className="photo-detail">
+          <h2>{photos.draft.side === "back" ? "Detail belakang" : "Detail depan"}</h2>
+          <PhotoThumb size={520} image={photos.draft.side === "back" && photos.draft.back || photos.draft.front} label="Detail pakaian" />
+          <p><span style={{ background: photos.draft.front.color }} />Warna dasar {photos.draft.front.color.toUpperCase()}</p>
+        </section>}
+        {!photos.draft && <div className="outfit-tools">
           {!own && <section className="preset-controls">
             <h2>Gaya &amp; cuaca</h2>
             <div className="switcher" role="group" aria-label="Gaya kamu">
@@ -140,9 +163,10 @@ export function DemoStudio({ account, accountsEnabled, unavailable }: {
               width={640} height={360} unoptimized />
             <span>Sunrise Through the Rain Concept Idea</span><ArrowUpRightIcon />
           </Link>
-        </div>
+        </div>}
       </div>
-      <Stage items={worn} message={message} />
+      <Stage items={preview} message={trial ? "" : message} photoSide={trial && !blocked ? photos.draft?.side : undefined} />
+      {photos.draft ? <PhotoEditor key={photos.draft.id} fit={photos.draft} owner={owner} wardrobe={wardrobe} blocked={blocked} onAdd={added} /> : <>
       <div className="mobile-tools" role="group" aria-label="Panel studio">
         {panels.map(({ id, label, icon: Icon }) => <button key={id} aria-pressed={panel === id} onClick={() => setPanel(id)}><Icon />{label}</button>)}
       </div>
@@ -150,6 +174,11 @@ export function DemoStudio({ account, accountsEnabled, unavailable }: {
         <div className="closet-heading">
           <div className="rail-title"><h2>Lemari</h2>
             <AddGarment owner={owner} count={wardrobe.length} initial={category === "all" ? "top" : category} onAdd={added} />
+          </div>
+          <div className="photo-launch">
+            <ChoosePhoto label="Unggah foto baju" />
+            <p>Foto depan di alas polos · JPG, PNG, WebP hingga 10 MB</p>
+            {photos.error && <div role="alert">{photos.error}</div>}
           </div>
           <div className="switcher" role="group" aria-label="Sumber pakaian">
             <button aria-pressed={!own} onClick={() => { setOwn(false); setCategory("all"); setMessage(""); }}>Demo contoh</button>
@@ -177,11 +206,16 @@ export function DemoStudio({ account, accountsEnabled, unavailable }: {
         </div>
       </section>
       <div className="room-next">
+        {own && worn.some(item => photos.saved[item.id]) && <div className="photo-removal">
+          {worn.filter(item => photos.saved[item.id]).map(item =>
+            <button key={item.id} onClick={() => { photos.forget(item.id); setMessage("Foto dihapus. Item tetap ada di lemari."); }}>Hapus foto {item.name}</button>)}
+        </div>}
         <p>{own ? "Ketuk lagi untuk melepas. Bagian kosong memakai pakaian dasar." : "Model serupa. Pilih pakaian untuk mencobanya."}</p>
         <Link className="continue" onClick={handoff} prefetch={false} href={own ? "/stylist?from=studio&view=3d" : demoHref(demo) + "&view=3d"}>
           Lanjutkan pilihan ke stylist <ArrowRightIcon size={20} />
         </Link>
       </div>
+      </>}
     </main>
   </div>;
 }

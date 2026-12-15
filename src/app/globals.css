@@ -1,15 +1,17 @@
 @import "tailwindcss";
 @import "./studio.css";
+@import "./photo.css";
+@import "./runway.css";
 
 :root {
   color-scheme: dark;
-  --paper: #14171a;
-  --surface: #1b1e22;
+  --paper: #0e1119;
+  --surface: #171c26;
   --ink: #f5f6f7;
   --muted: #b4bbc3;
   --accent: #a1e6dd;
   --accent-hover: #c2f6ed;
-  --tint: #262c31;
+  --tint: #222936;
   --line: #3b424b;
   --control: #67737c;
   --display: system-ui, sans-serif;

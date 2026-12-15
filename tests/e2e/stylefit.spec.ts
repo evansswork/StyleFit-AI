@@ -5,14 +5,14 @@ async function panel(page: Page, name: string) {
   if (await tabs.isVisible()) await tabs.getByRole("button", { name, exact: true }).click();
 }
 
-test("landing changes items, respects locks and hands choices to the stylist without external requests", async ({ page }) => {
+test("studio changes items, respects locks and hands choices to the stylist without external requests", async ({ page }) => {
   const externalRequests: string[] = [];
   page.on("request", request => {
     const url = new URL(request.url());
     // GLTFLoader creates blob URLs for embedded textures. Compare their actual origin.
     if (url.origin !== "http://127.0.0.1:3100") externalRequests.push(url.origin);
   });
-  await page.goto("/");
+  await page.goto("/studio");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Studio 3D StyleFit");
   await expect(page.getByText("Demo contoh", { exact: true })).toBeVisible();
   await panel(page, "Outfit");
@@ -111,7 +111,7 @@ test("invalid query values recover to known items and keyboard controls work", a
   await page.goto("/stylist?demo=1&style=bad&weather=bad&top=unknown&locked=admin");
   await expect(page.getByRole("img", { name: "Ilustrasi Kaus putih", exact: true })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Gaya", exact: true })).toHaveValue("casual");
-  await page.goto("/");
+  await page.goto("/studio");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Lewati ke isi utama" })).toBeFocused();
   await panel(page, "Outfit");
@@ -146,7 +146,7 @@ test("invalid query values recover to known items and keyboard controls work", a
   if (test.info().project.name === "mobile-360") {
     expect(await styleButton.evaluate(element => getComputedStyle(element).transitionDuration)).toBe("0s");
   }
-  await page.screenshot({ path: `test-results/landing-${test.info().project.name}.png`, fullPage: true, animations: "disabled" });
+  await page.screenshot({ path: `test-results/demo-studio-${test.info().project.name}.png`, fullPage: true, animations: "disabled" });
 });
 
 test("guest can open a sourced inspiration and keep their own wardrobe in the stylist", async ({ page }) => {
@@ -473,7 +473,7 @@ test("winter studio peels back three layers and returns to the original outfit",
 });
 
 test("studio adjusts the mannequin, wears personal pieces and hands off only the guest selection", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/studio");
   const avatar = page.locator(".stage-viewport canvas");
   await expect(page.locator(".stage-ruler")).toHaveText("172 cm", { timeout: 15000 });
   const initial = await avatar.screenshot();
@@ -522,13 +522,13 @@ test("studio adjusts the mannequin, wears personal pieces and hands off only the
   expect(await page.evaluate(() => [Object.keys(localStorage), Object.keys(sessionStorage)])).toEqual([[], []]);
   await page.reload();
   await expect(page.getByText("Lemari masih kosong.")).toBeVisible();
-  await page.goto("/");
+  await page.goto("/studio");
   await panel(page, "Tubuh");
   await expect(weight).toHaveValue("65");
 });
 
 test("studio keeps selections when WebGL is lost and can recreate the mannequin", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/studio");
   await expect(page.locator(".stage-ruler")).toBeVisible({ timeout: 15000 });
   await page.getByRole("button", { name: "Pakai Kemeja biru" }).click();
   await page.locator(".stage-viewport canvas").evaluate(canvas => canvas.dispatchEvent(new Event("webglcontextlost")));
@@ -540,4 +540,128 @@ test("studio keeps selections when WebGL is lost and can recreate the mannequin"
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "Perluas tampilan" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+async function shirtFile(page: Page, reverse = false) {
+  const data = await page.evaluate(back => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 600;
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, 600, 600);
+    ctx.fillStyle = "#2447aa";
+    ctx.fill(new Path2D("M50 160L140 80L250 65Q300 132 350 65L460 80L550 160L492 255L452 230L452 545L148 545L148 230L108 255Z"));
+    ctx.fillStyle = back ? "#20ee39" : "#fa2034";
+    ctx.fillRect(150, 200, 300, 110);
+    ctx.fillStyle = "white";
+    ctx.font = "bold 96px Arial";
+    ctx.fillText(back ? "82" : "SF", 235, 285);
+    return canvas.toDataURL().split(",")[1];
+  }, reverse);
+  return { name: "private.png", mimeType: "image/png", buffer: Buffer.from(data, "base64") };
+}
+
+// Sample the actual WebGL output. A colored thumbnail or solid tint alone must fail.
+async function printPixels(page: Page, back = false) {
+  const shot = await page.locator(".stage-viewport canvas").screenshot();
+  return page.evaluate(async ({ png, back }) => {
+    const img = new Image();
+    img.src = "data:image/png;base64," + png;
+    await img.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const context = canvas.getContext("2d")!;
+    context.drawImage(img, 0, 0);
+    const { data } = context.getImageData(0, 0, img.width, img.height);
+    let count = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+      if (b < 115 && (back ? g > 140 && r < 110 : r > 140 && g < 110)) count++;
+    }
+    return count;
+  }, { png: shot.toString("base64"), back });
+}
+
+test("campaign previews turn with the keyboard and lead to the studio", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("STYLEFIT");
+  expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true);
+  if (!await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+    await page.getByRole("button", { name: "Jeda animasi" }).click();
+    await expect(page.locator(".silk")).toHaveAttribute("data-paused", "true");
+  } else await expect(page.locator(".silk-toggle")).toBeHidden();
+  await page.screenshot({ path: `test-results/landing-${test.info().project.name}.png` });
+  const next = page.getByRole("button", { name: "Tampilan berikutnya" });
+  await next.click();
+  const piece = page.locator(".showcase canvas");
+  await expect(piece).toBeVisible({ timeout: 15000 });
+  const first = await piece.screenshot();
+  await piece.press("ArrowRight");
+  expect((await piece.screenshot()).equals(first)).toBe(false);
+  await next.click();
+  await expect(piece).toHaveAccessibleName(/Sneaker 3D/);
+  await expect(piece).toBeVisible({ timeout: 15000 });
+  await next.click();
+  await expect(page.getByRole("img", { name: "Jaket angin" })).toBeVisible();
+  await page.getByRole("link", { name: "Studio 3D" }).click();
+  await expect(page.getByRole("button", { name: "Unggah foto baju" })).toBeVisible();
+});
+
+test("local front and reverse photos project onto the mannequin without network uploads", async ({ page }) => {
+  const unexpected: string[] = [];
+  page.on("request", req => {
+    if (req.method() === "POST" || new URL(req.url()).origin !== "http://127.0.0.1:3100") unexpected.push(req.url());
+  });
+  await page.goto("/");
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Unggah foto baju" }).click();
+  await (await chooser).setFiles({ name: "bad.png", mimeType: "image/png", buffer: Buffer.from("<svg/>") });
+  await expect(page.locator(".pitch").getByRole("alert")).toContainText("JPG");
+  await page.locator('input[type="file"]').setInputFiles(await shirtFile(page));
+  await expect(page).toHaveURL(/\/studio$/);
+  await expect(page.getByLabel("Potongan 3D")).toHaveValue("Tee");
+  await expect(page.locator(".stage-ruler")).toBeVisible({ timeout: 15000 });
+  await expect.poll(() => printPixels(page)).toBeGreaterThan(80);
+  await page.screenshot({ path: `test-results/photo-fit-${test.info().project.name}.png` });
+  if (await page.locator(".photo-measures").isVisible()) {
+    await page.locator(".photo-measures summary").click();
+    await page.locator(".photo-measures").getByRole("textbox", { name: "Berat badan (kg)" }).fill("73");
+    await page.locator(".photo-measures summary").click();
+  }
+  await page.getByLabel("Geser horizontal").press("ArrowRight");
+  await page.locator('input[type="file"]').last().setInputFiles(await shirtFile(page, true));
+  await expect(page.getByText("180°", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Geser horizontal")).toHaveValue("0");
+  await expect.poll(() => printPixels(page, true)).toBeGreaterThan(80);
+  await page.getByRole("button", { name: "Foto depan", exact: true }).click();
+  await expect(page.getByLabel("Geser horizontal")).toHaveValue("1");
+  await expect.poll(() => printPixels(page)).toBeGreaterThan(80);
+  await page.getByLabel("Nama pakaian").fill("Seragam SF");
+  await page.getByRole("button", { name: "Simpan ke lemari" }).click();
+  await expect(page.getByRole("button", { name: "Lepas Seragam SF" })).toBeVisible();
+  await expect.poll(() => printPixels(page)).toBeGreaterThan(80);
+  await page.getByRole("button", { name: "Hapus foto Seragam SF" }).click();
+  await expect.poll(() => printPixels(page)).toBe(0);
+  await expect(page.getByRole("button", { name: "Lepas Seragam SF" })).toBeVisible();
+  await page.locator('input[type="file"]').setInputFiles(await shirtFile(page));
+  await page.getByLabel("Terapkan foto ke").selectOption({ label: "Seragam SF" });
+  await page.getByRole("button", { name: "Pakai di tab ini" }).click();
+  await expect(page.getByRole("button", { name: "Milikku (1)" })).toBeVisible();
+  await expect.poll(() => printPixels(page)).toBeGreaterThan(80);
+  expect(unexpected).toEqual([]);
+  expect(await page.evaluate(() => [Object.keys(localStorage), Object.keys(sessionStorage)])).toEqual([[], []]);
+});
+
+test("photo fitting survives 3D loss, change of cut and cancellation", async ({ page }) => {
+  await page.goto("/studio");
+  await page.locator('input[type="file"]').setInputFiles("public/demo/windbreaker.webp");
+  await page.getByLabel("Potongan 3D").selectOption("Outer");
+  await expect(page.locator(".stage-ruler")).toBeVisible({ timeout: 15000 });
+  await page.locator(".stage-viewport canvas").evaluate(canvas => canvas.dispatchEvent(new Event("webglcontextlost")));
+  await expect(page.locator(".flat-stage").getByRole("img", { name: "Foto Jaket dari foto" })).toBeVisible();
+  await page.getByRole("button", { name: "Coba lagi" }).click();
+  await expect(page.locator(".stage-ruler")).toBeVisible({ timeout: 15000 });
+  await page.getByRole("button", { name: "Batalkan foto" }).click();
+  await expect(page.getByRole("button", { name: "Milikku (0)" })).toBeVisible();
 });

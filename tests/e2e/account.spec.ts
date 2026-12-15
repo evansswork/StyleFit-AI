@@ -168,7 +168,7 @@ test("Mailpit resets the password and the signed-in studio saves only clothing",
   await logIn(page, email, nextPassword);
 
   // Continue with this verified account to exercise the studio after sign-in.
-  await page.getByRole("link", { name: "StyleFit AI beranda" }).click();
+  await page.getByRole("link", { name: "Studio 3D", exact: true }).click();
   await expect(page.getByRole("button", { name: "Tambah pakaian" })).toBeVisible();
   const mobile = page.getByRole("group", { name: "Panel studio" });
   if (await mobile.isVisible()) await mobile.getByRole("button", { name: "Tubuh" }).click();
@@ -189,4 +189,23 @@ test("Mailpit resets the password and the signed-in studio saves only clothing",
   await page.getByRole("link", { name: "Lanjutkan pilihan ke stylist" }).click();
   await expect(page.getByRole("button", { name: "Edit Kemeja studio" })).toBeVisible();
   await expect(page.locator("#outfit-preview canvas")).toHaveAccessibleName("Avatar 3D dengan Kemeja studio");
+
+  await page.getByRole("link", { name: "Studio 3D", exact: true }).click();
+  const posts: string[] = [];
+  page.on("request", req => {
+    if (req.method() === "POST") posts.push(req.postData() ?? "");
+  });
+  await page.locator('input[type="file"]').setInputFiles("public/demo/windbreaker.webp");
+  await page.getByLabel("Potongan 3D").selectOption("Outer");
+  await page.getByLabel("Nama pakaian").fill("Jaket foto akun");
+  expect(posts).toHaveLength(0);
+  await page.getByRole("button", { name: "Simpan ke lemari" }).click();
+  await expect(page.getByRole("button", { name: "Hapus foto Jaket foto akun" })).toBeVisible();
+  expect(posts).toHaveLength(1);
+  expect(posts[0]).toContain("Jaket foto akun");
+  expect(posts[0]).not.toMatch(/windbreaker|image\/|canvas|frontCrop|backCrop|data:|base64/);
+  expect(posts[0].length).toBeLessThan(2048);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Lepas Jaket foto akun" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Hapus foto Jaket foto akun" })).toHaveCount(0);
 });

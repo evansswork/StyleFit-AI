@@ -6,6 +6,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import type { Item } from "../styling/engine";
 import { dressModel, disposeModel } from "./outfit-model";
+import type { PhotoFit } from "../photo/analyze";
+import { photoMaterials } from "./photo-material";
 import { prepareMannequin } from "./mannequin";
 import { silhouette, type Measurements } from "./measurements";
 import { scannedShoe } from "./scanned-shoe";
@@ -53,6 +55,9 @@ export async function mountOutfitScene(canvas: HTMLCanvasElement, onError: () =>
   renderer.setClearColor(0, 0);
   scene.add(subject);
   const mannequin = prepareMannequin(subject);
+  const materials = photoMaterials(subject);
+  let photos: Record<string, PhotoFit> = {};
+  let adjustments = new Map<string, PhotoFit>();
   const camera = new OrthographicCamera(-2, 2, 2, -2, 0.01, 20);
 
   scene.add(new HemisphereLight("#fffaf2", "#e1d9ce", 1.65));
@@ -108,7 +113,7 @@ export async function mountOutfitScene(canvas: HTMLCanvasElement, onError: () =>
 
     subject.rotation.y = view.rotation * Math.PI / 180;
     const { stature, fullness } = view.body ? silhouette(view.body) : { stature: 1, fullness: 0 };
-    mannequin.apply(Boolean(view.mannequin), fullness);
+    mannequin.apply(Boolean(view.mannequin), fullness, adjustments);
     subject.scale.set(view.width / 100, stature * view.height / 100, view.width / 100);
     const face = view.framing === "face";
     const shoes = view.framing === "shoes";
@@ -136,11 +141,13 @@ export async function mountOutfitScene(canvas: HTMLCanvasElement, onError: () =>
 
   function updateOutfit() {
     if (shoePair) shoePair.visible = showScannedShoes && !view?.winter;
-    dressModel(subject, items, view?.showOuter ?? true, Boolean(shoePair?.visible), view?.winter);
+    dressModel(subject, items, view?.showOuter ?? true, Boolean(shoePair?.visible), view?.winter, photos);
+    adjustments = materials.update(items, photos, !!view?.winter);
   }
 
   return {
-    setOutfit(nextItems: Item[]) {
+    setOutfit(nextItems: Item[], nextPhotos: Record<string, PhotoFit>) {
+      photos = nextPhotos;
       items = nextItems;
       updateOutfit();
       applyView();
@@ -184,6 +191,7 @@ export async function mountOutfitScene(canvas: HTMLCanvasElement, onError: () =>
     dispose() {
       observer.disconnect();
       canvas.removeEventListener("webglcontextlost", fail);
+      materials.dispose();
       mannequin.dispose();
       disposeModel(subject);
       renderer.dispose();

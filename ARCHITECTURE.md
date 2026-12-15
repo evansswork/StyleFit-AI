@@ -17,7 +17,7 @@ Baseline versi 1.3 menargetkan biaya layanan/API Rp0 dengan mesin rekomendasi Ty
 | Landmark | MediaPipe | Scan opsional |
 | Segmentasi | GroundingDINO dan SAM | Pemisahan pakaian yang diperlukan |
 | Kemiripan | FashionCLIP dan pgvector | Pencarian visual |
-| 3D | Three.js + WebGL 2, dimuat dinamis di studio dan saat preview 3D aktif di stylist, studio GLB lokal dengan mesh dan tekstur pakaian terpisah | Avatar dan layering dasar |
+| 3D | Three.js + WebGL 2, dimuat dinamis di beranda, di studio dan saat preview 3D aktif di stylist, studio GLB lokal dengan mesh dan tekstur pakaian terpisah | Avatar dan layering dasar |
 | Photo try-on | Pipeline belum dipilih; nonaktif | T41 memerlukan provider, lisensi, resource, privasi, kualitas, dan biaya yang sesuai |
 | Video | FFmpeg | Pemilihan frame |
 | Cuaca | Input manual dahulu; MET Norway Locationforecast untuk otomatisasi | Tahap perjalanan, dengan cache dan atribusi |
@@ -147,7 +147,7 @@ Source URLs and editorial notes are data. The stylist uses the selected style an
 
 The [bundled studio wardrobe](public/avatar/README.md) contains a portrait, hands, trousers, jeans, sneakers, leather shoes, two tops and one outer jacket. The existing item category, name and color select a similar mesh and tint. Unrecognized clothing names use the slot's default template. Changing a selection in the demo studio uses the current combination, respects locked pieces and keeps the view. The scene has separate inner garment panels for the jacket. Visibility changes never modify recommendations, cost or ownership.
 
-The homepage loads Three.js dynamically for a dressed mannequin. Studio controls support 360° rotation and 80–160% zoom. The stylist retains 80–130% zoom and relative fine tuning of height and width. Both use the same scene lifecycle. The client redraws on input and resize. Renderer and mesh resources are disposed when the viewer closes. WebGL failure returns to the existing 2D illustration.
+The homepage loads Three.js dynamically for the fabric backdrop and on-demand garment previews. The dressed mannequin lives at `/studio`. Studio controls support 360° rotation and 80–160% zoom. The stylist retains 80–130% zoom and relative fine tuning of height and width. Both use the same scene lifecycle. The client redraws on input and resize. Renderer and mesh resources are disposed when the viewer closes. WebGL failure returns to the existing 2D illustration.
 
 The viewer decodes the local meshopt-compressed GLB on demand. Full-body, portrait and trouser framing use the same scene. The drama photo is a separate editorial reference. No user photo is used to construct the model.
 
@@ -164,3 +164,11 @@ The winter example selects one of three cumulative top layers within the existin
 Body values are optional whole numbers in the studio template range of 140–205 cm and 35–150 kg. The 172 cm, 65 kg starting pose is an example. Height scales the upright pose. Weight and stature drive a smooth lateral and depth adjustment based on each vertex's rest height. The same transform is applied across garment layers, tapering away from shoes and neck. The neutral head is a procedural surface fitted to the collar. The alternate portrait remains a separate mesh. This static approximation does not calculate fit, body composition, size or cloth dynamics.
 
 The root client provider holds measurements and the personal handoff in memory. Reload resets them. Only fixture IDs travel in the demo URL. The personal route carries generic view flags and reconciles selection IDs and locks against the current owner's wardrobe. Authenticated additions use the existing wardrobe action without body parameters. Missing slots have neutral display meshes and never create wardrobe rows. A 2D fallback uses the actual selected list.
+
+## Foto pakaian di tab aktif
+
+`src/features/photo/analyze.ts` memeriksa ukuran dan penanda JPG, PNG atau WebP, lalu browser mendekode gambar. Batas file 10 MB diperiksa sebelum dekode. Batas 32 megapiksel dan panjang minimal 64 piksel per sisi diperiksa setelah dekode. Sisi terpanjang diperkecil hingga 896 piksel. Warna dominan di tepi menjadi titik awal untuk memisahkan latar yang tersambung. Analisis lebar, celah kaki dan rentang lengan memberi tebakan potongan awal. Tidak ada inferensi model atau layanan eksternal.
+
+`PhotoProvider` menampung kanvas dan koreksi dalam memori tab, terpisah dari `Item`. Penyimpanan akun hanya meneruskan atribut item biasa. Memasang ulang foto ke item lama hanya mengganti tampilan lokal. Muat ulang dan keluar akun menghapus foto. Pengguna juga dapat membatalkan draft, melepas tekstur, atau menghapus item. Perubahan kategori atau warna di stylist membatalkan tekstur lama.
+
+`photo-material.ts` memproyeksikan dua sisi dari posisi awal mesh. Setiap sisi memiliki skala dan offset sendiri. Sisi belakang membalik sumbu horizontal pada koordinat model agar teks terbaca dari belakang. Warna dasar menangani sisi yang tidak difoto. Perubahan badan dan potongan memakai vertex acuan yang sama agar motif tidak bergeser saat model diputar. Saat mengganti item, tekstur GPU dilepas dan material awal dipulihkan. Tanpa WebGL, foto dapat dilihat di panel 2D. Foto miring, kerah, sambungan lengan dan bagian tertutup bisa berbeda dari barang asli.
