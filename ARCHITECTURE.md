@@ -17,7 +17,7 @@ Baseline versi 1.3 menargetkan biaya layanan/API Rp0 dengan mesin rekomendasi Ty
 | Landmark | MediaPipe | Scan opsional |
 | Segmentasi | GroundingDINO dan SAM | Pemisahan pakaian yang diperlukan |
 | Kemiripan | FashionCLIP dan pgvector | Pencarian visual |
-| 3D | Three.js + WebGL 2, dimuat saat dipilih; studio GLB lokal dengan mesh dan tekstur pakaian terpisah | Avatar dan layering dasar |
+| 3D | Three.js + WebGL 2, dimuat dinamis di studio dan saat preview 3D aktif di stylist, studio GLB lokal dengan mesh dan tekstur pakaian terpisah | Avatar dan layering dasar |
 | Photo try-on | Pipeline belum dipilih; nonaktif | T41 memerlukan provider, lisensi, resource, privasi, kualitas, dan biaya yang sesuai |
 | Video | FFmpeg | Pemilihan frame |
 | Cuaca | Input manual dahulu; MET Norway Locationforecast untuk otomatisasi | Tahap perjalanan, dengan cache dan atribusi |
@@ -147,7 +147,7 @@ Source URLs and editorial notes are data. The stylist uses the selected style an
 
 The [bundled studio wardrobe](public/avatar/README.md) contains a portrait, hands, trousers, jeans, sneakers, leather shoes, two tops and one outer jacket. The existing item category, name and color select a similar mesh and tint. Unrecognized clothing names use the slot's default template. Changing a selection in the demo studio uses the current combination, respects locked pieces and keeps the view. The scene has separate inner garment panels for the jacket. Visibility changes never modify recommendations, cost or ownership.
 
-The avatar supports 0–360° rotation, 80–130% camera zoom, 90–110% relative height, and 85–115% relative width. Relative controls scale the avatar and garments together. They do not take body measurements or calculate a size or physical fit. The client loads Three.js after selecting 3D and redraws on input and resize. Renderer and mesh resources are disposed when the viewer closes. WebGL failure returns to the existing 2D illustration.
+The homepage loads Three.js dynamically for a dressed mannequin. Studio controls support 360° rotation and 80–160% zoom. The stylist retains 80–130% zoom and relative fine tuning of height and width. Both use the same scene lifecycle. The client redraws on input and resize. Renderer and mesh resources are disposed when the viewer closes. WebGL failure returns to the existing 2D illustration.
 
 The viewer decodes the local meshopt-compressed GLB on demand. Full-body, portrait and trouser framing use the same scene. The drama photo is a separate editorial reference. No user photo is used to construct the model.
 
@@ -158,3 +158,9 @@ The demo can load one product scan identified by source and SKU. It lives in a s
 The demo size guide uses a local manufacturer chart and a curated selection keyed by SKU. Only Ultraboost 5 ID8812 has a linked chart. Adistar Boost M F32290 exposes its scan source without a size result. The calculator compares the longer foot’s manually entered length in integer millimetres against the chart. Exact matches show one row and measurements between rows show both. Results and measurements stay in ephemeral component state. The guide runs independently of WebGL, account services, and avatar measurements.
 
 The winter example selects one of three cumulative top layers within the existing avatar. A fitted vest, a narrowed vest panel inside the jacket and separate shirt coverage prevent overlapping surfaces in the supported pose. Winter materials and visibility are local to the viewer. Layer changes do not update item IDs, prices, wardrobe or recommendations. Lack of WebGL preserves the base 2D outfit and the text breakdown.
+
+## Mannequin and private handoff
+
+Body values are optional whole numbers in the studio template range of 140–205 cm and 35–150 kg. The 172 cm, 65 kg starting pose is an example. Height scales the upright pose. Weight and stature drive a smooth lateral and depth adjustment based on each vertex's rest height. The same transform is applied across garment layers, tapering away from shoes and neck. The neutral head is a procedural surface fitted to the collar. The alternate portrait remains a separate mesh. This static approximation does not calculate fit, body composition, size or cloth dynamics.
+
+The root client provider holds measurements and the personal handoff in memory. Reload resets them. Only fixture IDs travel in the demo URL. The personal route carries generic view flags and reconciles selection IDs and locks against the current owner's wardrobe. Authenticated additions use the existing wardrobe action without body parameters. Missing slots have neutral display meshes and never create wardrobe rows. A 2D fallback uses the actual selected list.

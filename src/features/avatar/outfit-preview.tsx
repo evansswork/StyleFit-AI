@@ -4,7 +4,10 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { OutfitArt } from "@/components/outfit-art";
 import type { Item } from "../styling/engine";
-import type { AvatarView, mountOutfitScene } from "./outfit-scene";
+import { useGuestWardrobe } from "../wardrobe/guest-wardrobe";
+import { BodyControls } from "./body-controls";
+import { useOutfitScene } from "./use-outfit-scene";
+import type { AvatarView } from "./outfit-scene";
 import { scannedShoe } from "./scanned-shoe";
 import { winterLayers, type WinterLayer } from "./winter-layers";
 
@@ -22,8 +25,8 @@ function AvatarPreview({ items, onModeChange, children, demo, shoesLocked, winte
   items: Item[]; onModeChange: (mode: PreviewMode) => void; children?: ReactNode;
   demo: boolean; shoesLocked: boolean; winter: boolean;
 }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [viewer, setViewer] = useState<Awaited<ReturnType<typeof mountOutfitScene>> | null>(null);
+  const { canvas, viewer } = useOutfitScene(items, onModeChange);
+  const { body, mannequin } = useGuestWardrobe();
   const [view, setView] = useState(initialView);
   const [winterLayer, setWinterLayer] = useState<WinterLayer>("outer");
   const [scan, setScan] = useState<"idle" | "loading" | "ready" | "error">("idle");
@@ -33,36 +36,11 @@ function AvatarPreview({ items, onModeChange, children, demo, shoesLocked, winte
   const hasOuter = items.some(item => item.slot === "outer");
 
   useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    let scene: Awaited<ReturnType<typeof mountOutfitScene>> | undefined;
-    function showFallback() {
-      if (!signal.aborted) onModeChange("fallback");
-    }
-
-    void import("./outfit-scene").then(async ({ mountOutfitScene }) => {
-      if (signal.aborted || !canvas.current) return;
-      scene = await mountOutfitScene(canvas.current, showFallback, signal);
-      if (signal.aborted) {
-        scene.dispose();
-        return;
-      }
-      setViewer(scene);
-    }).catch(showFallback);
-
-    return () => {
-      controller.abort();
-      scene?.dispose();
-    };
-  }, [onModeChange]);
-
-  useEffect(() => { viewer?.setOutfit(items); }, [viewer, items]);
-  useEffect(() => {
     const framing = winter
       ? (view.framing === "layers" || view.framing === "outfit" ? view.framing : "layers")
       : (view.framing === "layers" ? "outfit" : view.framing);
-    viewer?.setView({ ...view, framing, winter: winter ? winterLayer : undefined });
-  }, [viewer, view, winter, winterLayer]);
+    viewer?.setView({ ...view, body, mannequin, framing, winter: winter ? winterLayer : undefined });
+  }, [viewer, view, winter, winterLayer, body, mannequin]);
   useEffect(() => {
     if (!viewer) return;
     let current = true;
@@ -126,6 +104,7 @@ function AvatarPreview({ items, onModeChange, children, demo, shoesLocked, winte
         ? `Sepatu memakai scan produk ${scannedShoe.sku}. Pakaian memakai model serupa.`
         : "Model pakaian serupa. Warna mengikuti pilihanmu. Potongan dan bahan memakai template studio."}</figcaption>
     </figure>
+    {viewer && <BodyControls />}
     {viewer && demo && !winter && <details className="studio-picker scan-comparison">
       <summary>Bandingkan scan sepatu</summary>
       <h3>{scannedShoe.name}</h3>

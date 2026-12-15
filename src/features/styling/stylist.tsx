@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createAuthClient } from "better-auth/react";
 import { useRef, useState, type FormEvent } from "react";
+import { sampleBody } from "../avatar/measurements";
 import { OutfitPreview } from "../avatar/outfit-preview";
 import { FootwearSizeGuide } from "../sizing/footwear-size-guide";
 import { changeDemoContext, demoItems, preset, type DemoState } from "../demo/data";
@@ -30,16 +31,18 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
   inspiration?: Inspiration;
 }) {
   const [isDemo, setIsDemo] = useState(startWithDemo);
-  const { items: guestItems, setItems: setGuestItems } = useGuestWardrobe();
+  const { items: guestItems, setItems: setGuestItems, studioDraft, setStudioDraft, setBody, setMannequin } = useGuestWardrobe();
   const [savedItems, setSavedItems] = useState(account?.items ?? []);
   const [pending, setPending] = useState(false);
   const router = useRouter();
   const wardrobe = account ? savedItems : guestItems;
-  const [selected, setSelected] = useState(initialDemo.selected);
+  const handoff = openStudio && !startWithDemo && studioDraft?.owner === (account?.id ?? null) ? studioDraft : null;
+  const [selected, setSelected] = useState<Selection>(handoff?.selection ?? (startWithDemo ? initialDemo.selected : {}));
   const [locked, setLocked] = useState<Selection>(startWithDemo
-    ? Object.fromEntries(initialDemo.locked.map(slot => [slot, initialDemo.selected[slot]])) : {});
-  const [style, setStyle] = useState<Style>(initialDemo.style);
-  const [weather, setWeather] = useState<Weather>(initialDemo.weather);
+    ? Object.fromEntries(initialDemo.locked.map(slot => [slot, initialDemo.selected[slot]]))
+    : Object.fromEntries(wardrobe.filter(item => handoff?.locked[item.slot] === item.id).map(item => [item.slot, item.id])));
+  const [style, setStyle] = useState<Style>(handoff?.style ?? initialDemo.style);
+  const [weather, setWeather] = useState<Weather>(handoff?.weather ?? initialDemo.weather);
   const [budget, setBudget] = useState("0");
   const [referenceTopColor, setReferenceTopColor] = useState(inspiration?.topColor ?? "");
   const [draft, setDraft] = useState<Draft>(emptyDraft);
@@ -49,12 +52,13 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
   const [outfits, setOutfits] = useState<Outfit[]>([]);
   const [previewIndex, setPreviewIndex] = useState(0);
   const [savedSelection, setSavedSelection] = useState<string | null>(null);
-  const [message, setMessage] = useState(startWithDemo ? "Pilihan demo dibawa dari landing. Kamu bisa mengeditnya di sini." : "");
+  const [message, setMessage] = useState(startWithDemo ? "Pilihan demo dari studio bisa kamu ubah di sini." : "");
   const [error, setError] = useState("");
   const [missing, setMissing] = useState<Slot[]>([]);
   const items = isDemo ? demoItems : wardrobe;
   const visibleItems = isDemo ? demoItems.filter(item => Object.values(selected).includes(item.id)) : wardrobe;
-  const preview = outfits[previewIndex]?.items ?? (isDemo ? visibleItems : []);
+  const preview = outfits[previewIndex]?.items ?? (isDemo ? visibleItems :
+    wardrobe.filter(item => selected[item.slot] === item.id));
   const required = requiredSlots(weather);
   const readySlots = new Set(wardrobe.filter(item => fitsContext(item, style, weather)).map(item => item.slot));
   const missingSlot = required.find(slot => !readySlots.has(slot));
@@ -94,6 +98,9 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
       const result = await auth.signOut();
       if (result.error) throw new Error("sign-out failed");
       setSavedItems([]);
+      setBody(sampleBody);
+      setMannequin(true);
+      setStudioDraft(null);
       invalidate();
       router.refresh();
     } catch {
@@ -126,7 +133,7 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
     setMessage(`${item.name} dipakai pada preview.`);
   }
   function switchCollection() {
-    if (!isDemo) setSelected(preset(style, weather));
+    setSelected(isDemo ? {} : preset(style, weather));
     setIsDemo(!isDemo); setLocked({}); invalidate(); resetDraft();
     setMessage("Koleksi berganti dan kunci item dilepas.");
   }
@@ -136,6 +143,7 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
     }
     const next = { ...locked };
     if (next[item.slot]) delete next[item.slot]; else next[item.slot] = item.id;
+    if (!isDemo && next[item.slot]) setSelected({ ...selected, [item.slot]: item.id });
     setLocked(next); invalidate(); setMessage(next[item.slot] ? `${item.name} dipertahankan.` : `Kunci ${item.name} dilepas.`);
   }
   async function saveItem(event: FormEvent<HTMLFormElement>) {
@@ -159,6 +167,7 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
     } else {
       setGuestItems(old => editingId ? old.map(existing => existing.id === editingId ? item : existing) : [...old, item]);
     }
+    if (!locked[item.slot] || locked[item.slot] === item.id) setSelected({ ...selected, [item.slot]: item.id });
     resetDraft();
     invalidate();
     setMessage(`${item.name} ${editingId ? "diperbarui" : "ditambahkan"}.`);
@@ -237,8 +246,8 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
 
   return <>
     <div className="stylist-intro stylist-heading">
-      <h1>Hari ini, <em>pakai apa?</em></h1>
-      <p>Pilih gaya dan cuaca, lalu susun outfit dari isi lemarimu.</p>
+      <h1>Stylist</h1>
+      <p>{isDemo ? "Kunci item contoh yang kamu suka, lalu bandingkan kombinasi." : "Pilih gaya dan cuaca, lalu susun outfit dari isi lemarimu."}</p>
       {inspiration && <p><strong>Ide awal · {inspiration.title}.</strong> {inspiration.stylingNote}</p>}
     </div>
     <div className="stylist-grid">
@@ -306,6 +315,13 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
           <ul className="wardrobe-list" aria-label={isDemo ? "Pakaian contoh" : "Pakaian di lemari"}>{visibleItems.map(item => <li key={item.id}>
             <div className="item-description"><span className="color-swatch" style={{ backgroundColor: item.color }} /><span><strong>{item.name}</strong><small>{slotNames[item.slot]} · {isDemo ? "Contoh" : "Milikmu"}</small></span></div>
             <div className="item-actions">
+              {!isDemo && <button type="button" className="lock-button" aria-label={`Pakai ${item.name}`}
+                aria-pressed={preview.some(current => current.id === item.id)}
+                disabled={pending || Boolean(locked[item.slot])}
+                onClick={() => {
+                  setSelected({ ...Object.fromEntries(preview.map(piece => [piece.slot, piece.id])), [item.slot]: item.id });
+                  invalidate();
+                }}>Pakai</button>}
               {isDemo ? <label className="sr-only-label">Ganti {slotNames[item.slot].toLowerCase()}<select disabled={Boolean(locked[item.slot])} value={selected[item.slot]} onChange={event => { const choice = demoItems.find(option => option.id === event.target.value); if (choice) tryDemoItem(choice, visibleItems); }}>{demoItems.filter(option => option.slot === item.slot && option.styles.includes(style) && option.weather.includes(weather)).map(option => <option value={option.id} key={option.id}>{option.name}</option>)}</select></label> : <button type="button" className="text-button" disabled={pending} aria-label={`Edit ${item.name}`} onClick={() => editItem(item)}>Edit</button>}
               <button type="button" className="lock-button" aria-label={`Pertahankan ${item.name}`} aria-pressed={locked[item.slot] === item.id} onClick={() => toggleLock(item)}>{locked[item.slot] === item.id ? "Terkunci" : "Kunci"}</button>
               {!isDemo && <button type="button" className="text-button" disabled={pending} aria-label={`Hapus ${item.name}`} onClick={() => removeItem(item)}>Hapus</button>}
@@ -330,7 +346,7 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
             >Lihat kombinasi {index + 1}</button>)}
           </div>}
           <div id="outfit-preview" aria-live="polite">
-            {preview.length ? <OutfitPreview items={preview} startIn3D={openStudio && isDemo} demo={isDemo} shoesLocked={Boolean(locked.shoes)}>
+            {preview.length ? <OutfitPreview items={preview} startIn3D={openStudio || !isDemo} demo={isDemo} shoesLocked={Boolean(locked.shoes)}>
               {isDemo && <details className="studio-picker"><summary>Coba pakaian contoh</summary>
                 {required.map(slot => <fieldset key={slot} disabled={Boolean(locked[slot])}>
                   <legend>{slotNames[slot]}{locked[slot] ? " · Terkunci" : ""}</legend>
@@ -346,6 +362,7 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
               <figcaption>Sunrise Through the Rain Concept Idea</figcaption>
             </figure>}
           </div>
+          {!isDemo && preview.length > 0 && missingSlot && <p className="stage-hint">Bagian kosong memakai pakaian dasar. Tambahkan {slotNames[missingSlot].toLowerCase()} untuk melengkapi outfit.</p>}
           {isDemo && <FootwearSizeGuide />}
           {!preview.length && <p className="stage-hint">Tambahkan pakaian, lalu buat kombinasi untuk melihat preview di sini.</p>}
           {isDemo && !outfits.length && <p className="stage-hint">Buat kombinasi untuk melihat alternatif dengan item terkunci.</p>}

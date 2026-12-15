@@ -29,3 +29,7 @@ StyleFit converted the original OBJ into a Y-up GLB and reduced the color textur
 ## Winter layering example
 
 The vest was adapted from Avery’s shirt torso, fitted to the pose and textured using Sam’s crewneck fabric maps. The winter GLB includes variants of the collar and the vest interior for the open jacket. The base uses Avery’s existing shirt. The outer uses Daniel’s field jacket. These garments are studio examples with fixed drape in the standing pose.
+
+## Mannequin studio
+
+The neutral display head is a procedural surface fitted to the existing studio collar. The model toggle restores the original portrait and hand materials. The seven thumbnails in `pieces/` are offline WebGL renders of the corresponding CC0 meshes from this GLB. Regenerate them with `node scripts/render-garments.mjs` after installing Playwright Chromium. The browser applies the selected color to the neutral images. The on-demand Adistar scan remains separate.

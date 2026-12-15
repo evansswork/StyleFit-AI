@@ -41,14 +41,14 @@ Rekonstruksi otomatis pakaian 3D dari sembarang gambar tetap berada pada jalur r
 
 ## F00 Landing page yang dapat dicoba
 
-Pengunjung harus dapat memahami manfaat melalui tindakan nyata. Pengalaman inti adalah memilih gaya serta konteks, melihat outfit contoh berubah, lalu melanjutkan pilihan itu ke alur stylist.
+Beranda membuka ruang pas 3D tanpa login. Pengunjung dapat mencoba koleksi contoh atau memasukkan pakaian sendiri secara manual. Pengguna bisa memilih manekin atau model berwajah, mengubah tinggi dan berat opsional, lalu memutar dan membandingkan pakaian. Ukuran hanya mengubah perkiraan visual selama tab aktif dan kembali ke contoh saat halaman dimuat ulang. Pakaian dasar pada slot kosong tidak dihitung sebagai isi lemari. Pengguna bisa beralih ke ilustrasi 2D kapan saja.
 
 | ID | Kriteria penerimaan |
 | --- | --- |
 | L01 | Pilih setidaknya dua gaya dan dua konteks cuaca; item atau cara styling pada preview berubah sesuai fixture yang dipilih |
 | L02 | Pilih alternatif item; bagian lain yang tetap dipilih tidak berubah tanpa alasan yang ditampilkan |
 | L03 | Label Demo contoh terlihat; tidak ada klaim scan, inferensi nyata, harga live, atau stok terverifikasi |
-| L04 | CTA Coba stylist membuka alur yang berfungsi dan membawa pilihan demo yang masih valid; tidak berakhir pada tombol mati |
+| L04 | CTA Lanjutkan pilihan ke stylist membawa pilihan dan kunci yang valid dari koleksi aktif. Coba stylist membuka alur langsung |
 | L05 | Demo bekerja tanpa login, API key, unggahan foto, serta panggilan berbayar; memuat ulang memakai default atau state tersimpan yang valid |
 | L06 | Keyboard dan sentuhan dapat menjalankan interaksi; reduced motion menjaga fungsi; tata letak bekerja mulai lebar 360 px |
 

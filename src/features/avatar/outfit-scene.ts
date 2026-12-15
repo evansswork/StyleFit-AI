@@ -6,10 +6,15 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import type { Item } from "../styling/engine";
 import { dressModel, disposeModel } from "./outfit-model";
+import { prepareMannequin } from "./mannequin";
+import { silhouette, type Measurements } from "./measurements";
 import { scannedShoe } from "./scanned-shoe";
 import type { WinterLayer } from "./winter-layers";
 
 export type AvatarView = {
+  body?: Measurements;
+  mannequin?: boolean;
+  studio?: boolean;
   rotation: number;
   zoom: number;
   height: number;
@@ -47,6 +52,7 @@ export async function mountOutfitScene(canvas: HTMLCanvasElement, onError: () =>
   const scene = new Scene();
   renderer.setClearColor(0, 0);
   scene.add(subject);
+  const mannequin = prepareMannequin(subject);
   const camera = new OrthographicCamera(-2, 2, 2, -2, 0.01, 20);
 
   scene.add(new HemisphereLight("#fffaf2", "#e1d9ce", 1.65));
@@ -101,12 +107,17 @@ export async function mountOutfitScene(canvas: HTMLCanvasElement, onError: () =>
     if (!view || failed) return;
 
     subject.rotation.y = view.rotation * Math.PI / 180;
-    subject.scale.set(view.width / 100, view.height / 100, view.width / 100);
+    const { stature, fullness } = view.body ? silhouette(view.body) : { stature: 1, fullness: 0 };
+    mannequin.apply(Boolean(view.mannequin), fullness);
+    subject.scale.set(view.width / 100, stature * view.height / 100, view.width / 100);
     const face = view.framing === "face";
     const shoes = view.framing === "shoes";
     const [center, height, width] = frames[view.framing];
-    const targetY = center * subject.scale.y;
-    const halfHeight = Math.max(height, width / aspect);
+    // Keep the floor fixed and leave headroom for the tallest supported template.
+    const studioHeight = Math.max(1.04, 0.47 / aspect, 0.98 * stature);
+    const targetY = view.studio ? studioHeight * 0.93 : center * subject.scale.y;
+    const halfHeight = view.studio ? studioHeight
+      : Math.max(height * (view.framing === "outfit" ? Math.max(1, stature) : 1), width / aspect);
     camera.left = -halfHeight * aspect;
     camera.right = halfHeight * aspect;
     camera.top = halfHeight;
@@ -173,6 +184,7 @@ export async function mountOutfitScene(canvas: HTMLCanvasElement, onError: () =>
     dispose() {
       observer.disconnect();
       canvas.removeEventListener("webglcontextlost", fail);
+      mannequin.dispose();
       disposeModel(subject);
       renderer.dispose();
       renderer.forceContextLoss();

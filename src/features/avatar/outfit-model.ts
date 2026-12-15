@@ -1,5 +1,6 @@
 import { Mesh, MeshStandardMaterial, Texture, type BufferGeometry, type Group, type Material } from "three";
 import type { Item } from "../styling/engine";
+import { garmentTemplate } from "./garment-template";
 import { winterLayers, type WinterLayer } from "./winter-layers";
 
 export function dressModel(model: Group, items: Item[], showOuter: boolean, showScannedShoes = false, winter?: WinterLayer) {
@@ -20,7 +21,7 @@ export function dressModel(model: Group, items: Item[], showOuter: boolean, show
   garment("Outer", outerColor, layered);
   garment("Vest", winterLayers[1].color, winter === "mid");
   garment("VestUnder", winterLayers[1].color, winter === "outer");
-  const tee = !winter && /ka[ou]s|t[- ]?shirt/i.test(top?.name ?? "");
+  const tee = !winter && !!top && garmentTemplate(top) === "Tee";
   // Separate inner panels keep sleeves and the shirt back from poking through the jacket.
   garment("ShirtUnder", topColor, layered && !tee && !winter);
   garment("ShirtForVest", topColor, winter === "mid");
@@ -33,11 +34,11 @@ export function dressModel(model: Group, items: Item[], showOuter: boolean, show
     if (node.name.startsWith("Skin")) node.visible = !tee || layered;
   });
   const bottom = items.find(item => item.slot === "bottom");
-  const denim = /jeans|denim/i.test(bottom?.name ?? "");
+  const denim = !!bottom && garmentTemplate(bottom) === "Denim";
   garment("Denim", bottom?.color, denim);
   garment("Chinos", bottom?.color, !denim);
   const shoes = items.find(item => item.slot === "shoes");
-  const trainers = /sneaker|trainer|olahraga/i.test(shoes?.name ?? "");
+  const trainers = !!shoes && garmentTemplate(shoes) === "Trainers";
   garment("Trainers", shoes?.color, !showScannedShoes && trainers);
   garment("Shoes", shoes?.color, !showScannedShoes && !trainers);
 }

@@ -2,27 +2,17 @@
 
 ## Arah visual
 
-**Sunrise Through the Rain Concept Idea** menjadi acuan visual untuk tahap production berikutnya. Pertahankan palet biru kabut dan kuning madu, judul Georgia dengan aksen Caveat, margin sejajar, dan tata letak responsif yang sudah ditinjau. Gunakan foto yang diberikan pemilik pada area inspirasi yang relevan.
+Studio 3D adalah beranda. Manekin putih menonjol di atas panggung abu-abu dengan garis lantai dan penanda tinggi. Panel grafit memakai warna #1B1E22, teks terang, tipografi sistem, serta aksen #A1E6DD untuk pilihan dan tindakan utama. Tombol terpilih juga memiliki tanda centang atau status aksesibel. Gunakan bahasa Indonesia yang singkat dan tidak menghakimi bentuk tubuh.
 
-StyleFit memakai tampilan editorial fashion yang menonjolkan pakaian dan keputusan pengguna. Produk terasa personal, jelas, dan ringan untuk HP. Bahasa antarmuka adalah Bahasa Indonesia yang singkat dan tidak menghakimi bentuk tubuh.
+Foto pemilik tetap utuh dengan rasio 16:9 dan judul **Sunrise Through the Rain Concept Idea** di tautan inspirasi, halaman inspirasi dan stylist. Gerak masuk singkat mengikuti preferensi reduced motion.
 
-Palet terinspirasi suasana hujan dan matahari pada [Sunshine Through the Rain](https://www.netflix.com/id-en/title/83112494). Gunakan biru kabut `#EFF3F7` untuk latar, putih hangat `#FFFDF8` untuk permukaan, dan biru gelap `#2C4B68` untuk kontrol aktif. Kuning madu `#FFDA91` muncul di judul dan tombol utama hero. Jaga kontras teks dan indikator fokus di atas foto.
+## Alur pertama
 
-Judul memakai Georgia dengan aksen Caveat untuk nuansa tulisan tangan. Kontrol dan isi memakai font sistem. Foto bertema Sunrise Through the Rain Concept Idea dari pemilik dipakai pada hero serta keadaan kosong di stylist. Preview outfit pengguna tetap memakai ilustrasi kategori dan warna berlabel.
-
-## Landing interaktif
-
-Hero memakai lebar dan margin yang sama dengan navigasi dan demo. Foto berada di sebelah kanan judul pada desktop, lalu di bawah aksi utama pada HP. Foto tampil secara utuh dengan rasio asli. Bingkai foto bergerak singkat ketika muncul dan tampil diam saat reduced motion aktif. Demo berada tepat setelah hero, dengan preview dan kontrol berdampingan pada desktop dan bertumpuk pada HP.
-
-Contoh pesan: **Gaya yang kamu suka, dari baju yang kamu punya.** CTA utama: **Coba stylist**. Tautan eksplorasi boleh menggulir ke demo, tetapi tidak menggantikan CTA menuju alur yang berfungsi.
-
-Urutan isi:
-
-1. Navigasi, foto editorial, dan ajakan mencoba.
-2. Demo berlabel dengan kontrol gaya, cuaca, dan pakaian.
-3. Penjelasan singkat cara memakai stylist.
-
-Demo menggunakan fixture lokal dan aset dengan hak penggunaan yang jelas. Pilihan gaya, cuaca, dan item mengubah hasil yang dapat dilihat. Jangan membuat simulasi loading AI hanya untuk menampilkan fixture yang sudah tersedia. Pilihan dapat diteruskan melalui parameter yang divalidasi dan hanya berisi identifier demo yang tidak sensitif.
+1. Pengunjung langsung melihat manekin berpakaian. Di desktop, tubuh dan outfit di kiri, panggung di tengah, lemari di kanan. Pada HP, panggung tetap terlihat saat pengguna berpindah panel **Lemari**, **Tubuh**, dan **Outfit**.
+2. Ubah tinggi dan berat lewat angka atau penggeser, ganti manekin dengan model berwajah, lalu putar dan perbesar. Angka awal adalah contoh. Jelaskan batas perkiraan visual dan masa simpan.
+3. Pilih gambar untuk mengganti satu item. **Tambah** membuka dialog kategori, nama, dan warna. Pakaian baru masuk ke **Milikku** dan langsung dipakai kecuali kategorinya terkunci. Bagian kosong mendapat pakaian dasar netral. Item contoh dan pakaian dasar tidak menjadi milik pengguna.
+4. **Lanjutkan pilihan ke stylist** membawa koleksi aktif beserta pilihan dan kunci. Ukuran tubuh tidak masuk URL. Navigasi **Coba stylist** membuka stylist langsung.
+5. Saat 3D gagal, tampilkan pakaian yang dipilih dalam 2D dan sediakan percobaan ulang. Kontrol tubuh tetap tersedia untuk percobaan berikutnya.
 
 ## Kontrak demo dan penerusan pilihan
 
@@ -42,7 +32,7 @@ Demo menggunakan fixture lokal dan aset dengan hak penggunaan yang jelas. Piliha
 | Pilihan cuaca | Menyesuaikan item atau cara styling | Konteks baru dan alasan adaptasi singkat |
 | Ganti item | Mengganti satu bagian | Item baru; pilihan lain tetap konsisten |
 | Pertahankan item | Mempertahankan item saat kombinasi berubah | Tombol dengan status terpilih dan akses keyboard |
-| Coba stylist | Membuka alur berikutnya | Pilihan demo dipindahkan atau dijelaskan jika tidak didukung |
+| Lanjutkan pilihan ke stylist | Membuka alur berikutnya | Pilihan demo dipindahkan atau dijelaskan jika tidak didukung |
 
 Motion berdurasi singkat dipakai untuk transisi keadaan. Hormati `prefers-reduced-motion`; fungsi serta informasi tetap tersedia tanpa animasi. Kontrol tidak hanya bergantung pada hover atau gerakan menyeret.
 
@@ -79,7 +69,7 @@ Sebelum menyerahkan perubahan UI, coba tugas L01 sampai L06 pada PRD, U20 dan U2
 
 ## Inspiration explorer
 
-Use the existing page margins, serif headings, and warm panels. The search accepts a drama or inspiration title. An empty result links into the wardrobe stylist. The photo keeps its 16:9 aspect ratio on the source card. Each card separates the show title, the editorial styling note, and its source link. The handoff shows the selected inspiration and preserves the wardrobe during client-side navigation.
+Use the shared header, system type, and graphite panels. The search accepts a drama or inspiration title. An empty result links into the wardrobe stylist. The photo keeps its 16:9 aspect ratio on the source card. Each card separates the show title, the editorial styling note, and its source link. The handoff shows the selected inspiration and preserves the wardrobe during client-side navigation.
 
 ## Preview avatar
 

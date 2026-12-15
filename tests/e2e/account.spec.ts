@@ -152,7 +152,7 @@ test("an account keeps wardrobe, looks, and feedback private across visits", asy
   await expect(page.getByText("Item khusus akun", { exact: true })).toHaveCount(0);
 });
 
-test("Mailpit reset link changes the password", async ({ page, request }) => {
+test("Mailpit resets the password and the signed-in studio saves only clothing", async ({ page, request }) => {
   await page.goto("/akun");
   const email = "reset-" + crypto.randomUUID() + "@example.test";
   await register(page, request, email);
@@ -166,4 +166,27 @@ test("Mailpit reset link changes the password", async ({ page, request }) => {
   await page.getByRole("button", { name: "Atur ulang kata sandi", exact: true }).click();
   await expect(page.getByRole("button", { name: "Masuk", exact: true })).toBeVisible();
   await logIn(page, email, nextPassword);
+
+  // Continue with this verified account to exercise the studio after sign-in.
+  await page.getByRole("link", { name: "StyleFit AI beranda" }).click();
+  await expect(page.getByRole("button", { name: "Tambah pakaian" })).toBeVisible();
+  const mobile = page.getByRole("group", { name: "Panel studio" });
+  if (await mobile.isVisible()) await mobile.getByRole("button", { name: "Tubuh" }).click();
+  const weight = page.getByRole("textbox", { name: "Berat badan (kg)" });
+  await weight.fill("116");
+  if (await mobile.isVisible()) await mobile.getByRole("button", { name: "Lemari" }).click();
+  await page.getByRole("button", { name: "Tambah pakaian" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Nama pakaian").fill("Kemeja studio");
+  const posted = page.waitForRequest(req => req.method() === "POST" && req.postData()?.includes("Kemeja studio") === true);
+  await dialog.getByRole("button", { name: "Simpan dan pakai" }).click();
+  expect((await posted).postData()).not.toMatch(/"weight"|"height"|"body"/);
+  await expect(page.getByRole("button", { name: "Lepas Kemeja studio" })).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Lepas Kemeja studio" })).toHaveAttribute("aria-pressed", "true");
+  if (await mobile.isVisible()) await mobile.getByRole("button", { name: "Tubuh" }).click();
+  await expect(weight).toHaveValue("65");
+  await page.getByRole("link", { name: "Lanjutkan pilihan ke stylist" }).click();
+  await expect(page.getByRole("button", { name: "Edit Kemeja studio" })).toBeVisible();
+  await expect(page.locator("#outfit-preview canvas")).toHaveAccessibleName("Avatar 3D dengan Kemeja studio");
 });

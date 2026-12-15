@@ -171,3 +171,10 @@ Cakupan aktif adalah F00 penuh, serta bagian guest/manual F01/F03/F06/F07/F14. U
 - Guest browser checks cover title search, unknown results, source links, and carrying the wardrobe through the stylist handoff.
 - Account browser checks cover editor authorization, publishing, and unpublishing. An unpublished entry is absent from the public catalog and its direct link recovers to the stylist.
 - Domain checks cover curated color preferences and verify that a locked garment takes priority.
+
+## U10, U20, U21 · Ruang pas di beranda
+
+- Coba mengubah tinggi dan berat, masukkan angka di luar rentang, lalu perbaiki. Bandingkan siluet dan posisi kaki, termasuk dari belakang. Coba reset dan beralih antara manekin dan model.
+- Pilih kategori, ganti pakaian, kunci satu bagian, kemudian ubah gaya atau cuaca. Pastikan kunci yang bertentangan menghasilkan penjelasan.
+- Masukkan atasan, bawahan, dan sepatu ke Milikku. Lanjutkan ke stylist. Hanya item pribadi yang dipilih boleh tampil dalam kombinasi lemari. Ulangi sebagai akun dan pastikan hanya pakaian yang tersimpan setelah reload.
+- Uji ulang dengan keyboard, lebar 360 dan 390 px, reduced motion serta kehilangan konteks WebGL. Periksa fallback dan pemulihan 3D tanpa kehilangan pilihan.

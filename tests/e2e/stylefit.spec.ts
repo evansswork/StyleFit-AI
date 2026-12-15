@@ -1,22 +1,30 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+async function panel(page: Page, name: string) {
+  const tabs = page.getByRole("group", { name: "Panel studio" });
+  if (await tabs.isVisible()) await tabs.getByRole("button", { name, exact: true }).click();
+}
 
 test("landing changes items, respects locks and hands choices to the stylist without external requests", async ({ page }) => {
   const externalRequests: string[] = [];
   page.on("request", request => {
     const url = new URL(request.url());
-    if (!["127.0.0.1", "localhost"].includes(url.hostname)) externalRequests.push(url.origin);
+    // GLTFLoader creates blob URLs for embedded textures. Compare their actual origin.
+    if (url.origin !== "http://127.0.0.1:3100") externalRequests.push(url.origin);
   });
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Gaya yang kamu suka");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Studio 3D StyleFit");
   await expect(page.getByText("Demo contoh", { exact: true })).toBeVisible();
+  await panel(page, "Outfit");
+  await page.getByRole("button", { name: "Tropis", exact: true }).click();
   await page.getByRole("button", { name: "Ganti atasan", exact: true }).click();
-  await expect(page.getByRole("img", { name: "Ilustrasi Kaus biru", exact: true })).toBeVisible();
+  await expect(page.locator(".worn-row").getByRole("img", { name: "Ilustrasi Kaus biru", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Pertahankan atasan", exact: true }).click();
   await page.getByRole("button", { name: "Smart casual", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("masih terkunci");
   await expect(page.getByRole("button", { name: "Casual", exact: true })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Sejuk", exact: true }).click();
-  await expect(page.getByRole("img", { name: "Ilustrasi Jaket navy", exact: true })).toBeVisible();
+  await expect(page.locator(".worn-row").getByRole("img", { name: "Ilustrasi Jaket navy", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Lanjutkan pilihan ke stylist" }).click();
   await expect(page).toHaveURL(/top=tee-blue/);
   await expect(page).toHaveURL(/locked=top/);
@@ -28,6 +36,7 @@ test("landing changes items, respects locks and hands choices to the stylist wit
   const secondPreview = page.getByRole("button", { name: "Lihat kombinasi 2", exact: true });
   await secondPreview.click();
   await expect(secondPreview).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Ilustrasi 2D" }).click();
   const alternative = cards.nth(1);
   for (const item of await alternative.getByRole("listitem").all()) {
     const name = (await item.innerText()).split("·")[0].trim();
@@ -103,14 +112,17 @@ test("invalid query values recover to known items and keyboard controls work", a
   await expect(page.getByRole("img", { name: "Ilustrasi Kaus putih", exact: true })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Gaya", exact: true })).toHaveValue("casual");
   await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Lewati ke isi utama" })).toBeFocused();
+  await panel(page, "Outfit");
   const photo = page.getByRole("img", { name: /Dua orang berkemeja putih berbagi earphone/ });
   await expect(photo).toBeVisible();
   await expect(photo).toHaveAttribute("src", "/demo/sunrise-through-the-rain.png");
   await expect.poll(() => photo.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBe(640);
   const layout = await photo.evaluate(image => {
     const photoBox = image.getBoundingClientRect();
-    const hero = image.closest(".hero")!.getBoundingClientRect();
-    const header = document.querySelector(".site-header")!.getBoundingClientRect();
+    const hero = document.querySelector(".room-layout")!.getBoundingClientRect();
+    const header = document.querySelector(".room-header")!.getBoundingClientRect();
     return {
       photoRatio: photoBox.width / photoBox.height,
       leftOffset: Math.abs(hero.left - header.left),
@@ -122,13 +134,12 @@ test("invalid query values recover to known items and keyboard controls work", a
   expect(layout.leftOffset).toBeLessThan(1);
   expect(layout.rightOffset).toBeLessThan(1);
   expect(layout.animation).toBe(test.info().project.name === "mobile-360" ? "none" : "photo-arrive");
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "Lewati ke isi utama" })).toBeFocused();
+
   const styleButton = page.getByRole("button", { name: "Smart casual", exact: true });
   await styleButton.focus();
   await page.keyboard.press("Enter");
   await expect(styleButton).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("img", { name: "Ilustrasi Kemeja biru", exact: true })).toBeVisible();
+  await expect(page.locator(".worn-row").getByRole("img", { name: "Ilustrasi Kemeja biru", exact: true })).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Tropis", exact: true })).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -459,4 +470,74 @@ test("winter studio peels back three layers and returns to the original outfit",
   await expect(avatar).toHaveAccessibleName(/Cardigan abu/);
   await expect(rotation).toHaveValue(angle);
   await expect(outfit).toContainText("Cardigan abu");
+});
+
+test("studio adjusts the mannequin, wears personal pieces and hands off only the guest selection", async ({ page }) => {
+  await page.goto("/");
+  const avatar = page.locator(".stage-viewport canvas");
+  await expect(page.locator(".stage-ruler")).toHaveText("172 cm", { timeout: 15000 });
+  const initial = await avatar.screenshot();
+  await panel(page, "Tubuh");
+  const weight = page.getByRole("textbox", { name: "Berat badan (kg)" });
+  await weight.fill("999");
+  await expect(weight).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByRole("slider", { name: "Berat badan" })).toHaveValue("65");
+  await weight.fill("104");
+  await expect(weight).toHaveAttribute("aria-invalid", "false");
+  await expect.poll(async () => (await avatar.screenshot()).equals(initial)).toBe(false);
+  const heavier = await avatar.screenshot();
+  await page.getByRole("textbox", { name: "Tinggi badan (cm)" }).fill("158");
+  await expect(page.locator(".stage-ruler")).toHaveText("158 cm");
+  await expect.poll(async () => (await avatar.screenshot()).equals(heavier)).toBe(false);
+  const shorter = await avatar.screenshot();
+  await page.getByRole("button", { name: "Model", exact: true }).press("Enter");
+  await expect(avatar).toHaveAccessibleName(/Model 3D/);
+  await expect.poll(async () => (await avatar.screenshot()).equals(shorter)).toBe(false);
+  await page.getByRole("button", { name: "Putar ke kanan" }).click();
+  await expect(page.getByText("42°", { exact: true })).toBeVisible();
+  await panel(page, "Lemari");
+  await page.getByRole("button", { name: "Pakai Kemeja putih" }).click();
+  await expect(avatar).toHaveAccessibleName(/Kemeja putih/);
+  const add = page.getByRole("button", { name: "Tambah pakaian" });
+  const form = page.getByRole("dialog");
+  for (const [slot, name] of [["top", "Kaus favorit"], ["bottom", "Denim pribadi"], ["shoes", "Sneakers baru"]]) {
+    await add.click();
+    await form.getByLabel("Kategori").selectOption(slot);
+    await form.getByLabel("Nama pakaian").fill(name);
+    await form.getByRole("button", { name: "hijau" }).click();
+    await form.getByRole("button", { name: "Simpan dan pakai" }).click();
+    await expect(avatar).toHaveAccessibleName(new RegExp(name));
+  }
+  await expect(avatar).not.toHaveAccessibleName(/Kemeja putih|Jaket navy/);
+  await expect(page.getByText("42°", { exact: true })).toBeVisible();
+  await panel(page, "Outfit");
+  await page.getByRole("button", { name: "Pertahankan atasan" }).click();
+  await page.getByRole("link", { name: "Lanjutkan pilihan ke stylist" }).click();
+  await expect(page).toHaveURL(/\/stylist\?from=studio&view=3d$/);
+  await expect(page.locator("#outfit-preview canvas")).toHaveAccessibleName(/Kaus favorit, Denim pribadi, Sneakers baru/);
+  await expect(weight).toHaveValue("104", { timeout: 15000 });
+  await expect(page.getByRole("button", { name: "Pertahankan Kaus favorit" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Buat kombinasi" }).click();
+  await expect(page.getByRole("article", { name: "Kombinasi 1" })).toContainText("3 item berasal dari lemarimu");
+  expect(await page.evaluate(() => [Object.keys(localStorage), Object.keys(sessionStorage)])).toEqual([[], []]);
+  await page.reload();
+  await expect(page.getByText("Lemari masih kosong.")).toBeVisible();
+  await page.goto("/");
+  await panel(page, "Tubuh");
+  await expect(weight).toHaveValue("65");
+});
+
+test("studio keeps selections when WebGL is lost and can recreate the mannequin", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".stage-ruler")).toBeVisible({ timeout: 15000 });
+  await page.getByRole("button", { name: "Pakai Kemeja biru" }).click();
+  await page.locator(".stage-viewport canvas").evaluate(canvas => canvas.dispatchEvent(new Event("webglcontextlost")));
+  await expect(page.locator(".flat-stage").getByRole("img", { name: "Ilustrasi Kemeja biru" })).toBeVisible();
+  await page.getByRole("button", { name: "Coba lagi" }).click();
+  await expect(page.locator(".stage-ruler")).toBeVisible({ timeout: 15000 });
+  await expect(page.locator(".stage-viewport canvas")).toHaveAccessibleName(/Kemeja biru/);
+  await page.getByRole("button", { name: "Perluas tampilan" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Perluas tampilan" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

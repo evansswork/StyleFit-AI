@@ -2,7 +2,7 @@
 
 Personal stylist yang menyusun kombinasi dari pakaian yang kamu punya. Rekomendasi memakai mesin aturan sendiri. Guest dapat mencoba tanpa login atau database.
 
-**Status:** the landing, guest stylist, and curated inspiration search are available. PostgreSQL and Mailpit enable local accounts, saved wardrobes, lookbooks, and the inspiration editor. Hosting publik dan pengiriman email sungguhan masih tahap berikutnya. Detail ada di [RELEASE_REVIEW.md](RELEASE_REVIEW.md).
+**Status:** Studio 3D, stylist tamu, dan pencarian inspirasi sudah tersedia. PostgreSQL and Mailpit enable local accounts, saved wardrobes, lookbooks, and the inspiration editor. Hosting publik dan pengiriman email sungguhan masih tahap berikutnya. Detail ada di [RELEASE_REVIEW.md](RELEASE_REVIEW.md).
 
 ## Menjalankan
 
@@ -26,13 +26,12 @@ Build server Next.js standar tidak memerlukan Vercel. `npm run start` memakai bu
 
 ## Mencoba alur utama
 
-1. Pada landing, ganti gaya/cuaca, ganti satu item, lalu kunci item.
-2. Tekan **Lanjutkan pilihan ke stylist**. Pilihan valid dan kuncinya terbawa.
-3. Tekan **Buat kombinasi** untuk melihat alternatif contoh.
-4. Pilih **Gunakan lemari sendiri**, lalu masukkan atasan, bawahan, dan sepatu. Untuk sejuk tambahkan outer.
-5. Edit atribut atau kunci item, lalu buat ulang kombinasi. Hasil hanya memakai barang yang kamu masukkan; tidak mengarang kepemilikan atau produk belanja.
+1. Buka beranda. Ubah tinggi dan berat di **Ukuran tubuh** atau tab **Tubuh** di HP. Putar manekin dan coba mode **Model**.
+2. Pilih pakaian contoh dari lemari. Ubah gaya dan cuaca atau kunci satu bagian di panel **Outfit**.
+3. Tekan **Tambah**, pilih kategori, isi nama dan warna, lalu **Simpan dan pakai**. Item masuk ke **Milikku**. Ulangi untuk atasan, bawahan, dan sepatu. Tambahkan outer untuk cuaca sejuk.
+4. Tekan **Lanjutkan pilihan ke stylist** dan **Buat kombinasi**. Ubah atribut, ganti bagian atau pilih alternatif. Akun lokal dapat menyimpan kombinasi ke lookbook.
 
-Preview awal memakai ilustrasi 2D. Pilih **Avatar 3D** pada outfit hasil atau koleksi contoh untuk memutar model serupa, mengatur zoom dan proporsi, serta melihat lapisan dalam saat ada outer. Buka **Coba pakaian contoh** untuk mengganti satu item. **Detail wajah** dan **Detail celana** mendekatkan kamera. Foto drama tampil sebagai referensi outfit. Mode 3D memerlukan WebGL 2. Model pakaian memakai kategori dan warna sebagai acuan visual. Konteks tropis/sejuk adalah input manual; bukan cuaca live atau panduan winter.
+Ukuran tubuh hanya dipakai untuk perkiraan siluet dan hilang saat dimuat ulang. Pakaian tamu juga hanya ada di memori tab. Pilih **Avatar 3D** pada outfit hasil atau koleksi contoh untuk memutar model serupa, mengatur zoom dan proporsi, serta melihat lapisan dalam saat ada outer. Buka **Coba pakaian contoh** untuk mengganti satu item. **Detail wajah** dan **Detail celana** mendekatkan kamera. Foto drama tampil sebagai referensi outfit. Mode 3D memerlukan WebGL 2. Model pakaian memakai kategori dan warna sebagai acuan visual. Konteks tropis/sejuk adalah input manual; bukan cuaca live atau panduan winter.
 
 Search by title on `/inspirasi`. Opening a result passes its style and optional top color to the stylist, where it uses the same wardrobe. Change or clear the suggested top color in the stylist to refine the next combination and search links. The source links identify each drama title. The styling notes are editorial adaptations. When a required category has no suitable garment, the optional marketplace searches use the selected style and reference color. The links provide no live prices or stock.
 

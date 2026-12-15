@@ -124,3 +124,9 @@ Manual browser checks on macOS used sample values at 1440 px, 360 px and 390 px.
 U10 now covers a cumulative shirt, knit vest, and jacket example. Desktop Chromium and 390 px WebKit renders were reviewed at front, side and rear angles. The browser suite checks the torso’s rendered change between each stage, keyboard operation, rotation retained when returning to the original outfit, and the layer list when WebGL fails.
 
 Local build, lint, typecheck, 39 budget and unit checks, 36 guest browser checks and 4 account checks passed. The winter clothes use a fixed standing pose and template materials. Warmth ratings, trip-specific apparel, physical fitting and owner acceptance remain pending.
+
+## Mannequin studio, December 15, 2026
+
+Branch `codex/mannequin-studio` starts at `2838621`. The homepage opens an interactive dressed mannequin with optional height and weight, portrait mode and separate example and personal collections. U10/U20/U21 checks cover garment swaps, rotation, body edits and invalid inputs, keyboard controls, reduced motion, mobile panels, WebGL recovery and the stylist handoff. The signed-in flow verifies that a garment persists across reload while body inputs reset.
+
+Local macOS production build, lint, typecheck, 43 unit and budget checks, 42 Chromium guest cases and 4 account cases passed. Desktop and 390 px WebKit screenshots were reviewed. A rear-view sneaker overlap was corrected and visually rechecked with denim. The studio uses a single standing template, neutral filler garments and seven approximate meshes. No claim of accurate sizing, automatic reconstruction from photos or cloth simulation. Owner acceptance and public deployment remain pending.
