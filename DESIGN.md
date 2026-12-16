@@ -4,9 +4,9 @@
 
 Beranda menampilkan satu pakaian besar dengan judul StyleFit berhuruf Unbounded di depannya. Label AI dan tindakan utama memakai mint. Latar kain biru malam bereaksi terhadap gerak penunjuk. Sediakan jeda dan hormati reduced motion. Jaket adalah gambar editorial statis. Kemeja dan sneaker bisa diputar dengan sentuhan, mouse dan tombol panah. Tampilkan gambar lokal jika 3D tidak tersedia.
 
-Di studio, manekin putih menonjol di atas panggung biru keabuan dengan garis lantai dan penanda tinggi. Panel biru gelap memakai warna #161B25, teks terang, tipografi sistem, serta aksen #A1E6DD untuk pilihan dan tindakan utama. Tombol terpilih juga memiliki tanda centang atau status aksesibel. Gunakan bahasa Indonesia yang singkat dan tidak menghakimi bentuk tubuh.
+Di studio, manekin putih menonjol di atas panggung biru keabuan dengan garis lantai dan penanda tinggi. Panel biru gelap memakai warna #101521, teks terang, tipografi sistem, serta aksen #A1E6DD untuk pilihan dan tindakan utama. Tombol terpilih juga memiliki tanda centang atau status aksesibel. Gunakan bahasa Indonesia yang singkat dan tidak menghakimi bentuk tubuh.
 
-Foto pemilik tetap utuh dengan rasio 16:9 dan judul **Sunrise Through the Rain Concept Idea** di tautan inspirasi, halaman inspirasi dan stylist. Gerak masuk singkat mengikuti preferensi reduced motion.
+Semua halaman memakai latar biru malam, aksen mint, judul Unbounded dan render pakaian studio. Pada HP, ikon navigasi tetap disertai teks. Halaman akun menampilkan jaket editorial. Panggung model memakai pencahayaan terpusat dan alas elips. Gerak mengikuti preferensi reduced motion.
 
 ## Alur pertama
 
@@ -46,18 +46,18 @@ Motion berdurasi singkat dipakai untuk transisi keadaan. Hormati `prefers-reduce
 | `/studio` | Manekin, demo, foto dan lemari |
 | `/stylist` | Kebutuhan dan rekomendasi |
 | `/wardrobe` | Lemari serta edit atribut |
-| `/inspiration` | Drama, karakter, dan referensi |
-| `/looks` | Outfit tersimpan dan wishlist |
+| `/inspirasi` | Drama, karakter, dan referensi |
+| `/lookbook` | Outfit tersimpan dan wishlist |
 | `/trips` | Rencana perjalanan dan packing |
-| `/profile` | Preferensi, parameter tubuh, serta kontrol data |
-| `/admin` | Pengelolaan oleh akun yang berwenang |
+| `/akun` | Preferensi, parameter tubuh, serta kontrol data |
+| `/admin/inspirasi` | Pengelolaan oleh akun yang berwenang |
 
 Rute tahap lanjut hanya diaktifkan ketika alurnya tersedia. Area publik menjelaskan visi produk tanpa memberi kesan fitur yang belum tersedia sudah bisa dipakai.
 
 ## Keadaan komponen
 
 - Saat mencoba foto, panel kanan menampilkan foto depan, belakang, potongan, nama dan koreksi motif. Ukuran tubuh dan detail foto aktif berada di kiri. Pada HP pengguna menggulir panel di bawah manekin dan bisa membuka **Atur ukuran tubuh**. Tombol simpan, penjelasan masa simpan dan tombol batal harus mudah ditemukan.
-- Stylist memasangkan kolom input dengan papan outfit di desktop dan menumpuknya di HP. Status kategori lemari mengikuti gaya dan cuaca saat ini. Form memakai kategori pertama yang belum cocok sebagai pilihan awal. Pengaturan gaya dan cuaca tiap pakaian bisa dibuka bila perlu. Tombol buat kombinasi berada sebelum daftar item. Jika semua kategori sudah siap, tombol muncul sebelum form tambah pakaian. Tautan hasil serta kembali ke lemari memindahkan fokus ke judul tujuan. Foto inspirasi tampil sebelum ada outfit. Setelah kombinasi dibuat, pengguna dapat memilih alternatif yang tampil di preview. Hasil lama dibersihkan saat data yang mendasarinya berubah.
+- Stylist memasangkan kolom input dengan papan outfit di desktop dan menumpuknya di HP. Status kategori lemari mengikuti gaya dan cuaca saat ini. Form memakai kategori pertama yang belum cocok sebagai pilihan awal. Pengaturan gaya dan cuaca tiap pakaian bisa dibuka bila perlu. Tombol buat kombinasi berada sebelum daftar item. Jika semua kategori sudah siap, tombol muncul sebelum form tambah pakaian. Tautan hasil serta kembali ke lemari memindahkan fokus ke judul tujuan. Contoh pakaian mengikuti gaya pilihan sampai ada outfit. Setelah kombinasi dibuat, pengguna dapat memilih alternatif yang tampil di preview. Hasil lama dibersihkan saat data yang mendasarinya berubah.
 - Item pakaian memperlihatkan gambar, kategori, warna, status dimiliki, dan tindakan yang relevan.
 - Hasil outfit memperlihatkan kombinasi, alasan, kebutuhan tambahan, serta visual yang tersedia. Harga belum diketahui ditulis apa adanya.
 - Form memiliki label, satuan, validasi dekat field, dan data yang tetap ada setelah kegagalan yang dapat dipulihkan.
@@ -73,13 +73,13 @@ Sebelum menyerahkan perubahan UI, coba tugas L01 sampai L06 pada PRD, U20 dan U2
 
 ## Inspiration explorer
 
-Use the shared header, system type, and graphite panels. The search accepts a drama or inspiration title. An empty result links into the wardrobe stylist. The photo keeps its 16:9 aspect ratio on the source card. Each card separates the show title, the editorial styling note, and its source link. The handoff shows the selected inspiration and preserves the wardrobe during client-side navigation.
+Use the shared header, Unbounded headings and midnight blue panels. The search accepts a drama or inspiration title. An empty result links into the wardrobe stylist. The example uses wardrobe renders tinted to match the suggested top. Each card separates the show title, the editorial styling note, and its source link. The handoff shows the selected inspiration and preserves the wardrobe during client-side navigation.
 
 ## Preview avatar
 
 Pada stylist, mode **Avatar 3D** tersedia ketika ada kombinasi atau pilihan demo. Label model serupa muncul di bawah avatar. Kontrol rotasi, zoom, dan proporsi memakai slider berlabel dan bisa dijalankan lewat sentuhan atau keyboard. Jika ada outer, kotak centang menyembunyikan lapisan itu hanya dari preview. Mode 2D bisa dipilih kapan saja dan muncul kembali otomatis jika 3D gagal dimuat.
 
-**Detail wajah** dan **Detail celana** mendekatkan kamera ke bagian yang dipilih. Saat pengguna mencoba satu pakaian contoh, kamera tetap pada sudut yang sama. Foto inspirasi terpisah dari sumber aset avatar.
+**Detail wajah** dan **Detail celana** mendekatkan kamera ke bagian yang dipilih. Saat pengguna mencoba satu pakaian contoh, kamera tetap pada sudut yang sama. Kredit aset avatar tersedia di bawah pratinjau.
 
 Di ruang coba demo, **Bandingkan scan sepatu** memperlihatkan tiga tampak sumber. Pemilihan tampak mengarahkan kamera 3D ke detail sepatu. Tombol perbandingan menukar model serupa dengan scan yang bersumber dari satu SKU dan mengikuti kunci sepatu. Jika scan gagal, template tetap tersedia dengan tombol untuk mencoba lagi.
 

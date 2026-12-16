@@ -42,7 +42,7 @@ export function LookCard({ accountId, look }: { accountId: string; look: Look })
     <h2>{styleNames[look.style]} · {weatherNames[look.weather]}</h2>
     {look.items.length > 0 && <OutfitArt items={look.items} />}
     {look.missingCount > 0 && <p>{look.missingCount} item sudah tidak tersedia di lemari.</p>}
-    <ul>{look.items.map(item => <li key={item.id}>{item.name}</li>)}</ul>
+    <ul>{look.items.map(item => <li key={item.id}><span className="color-swatch" style={{backgroundColor:item.color}} />{item.name}</li>)}</ul>
     <form onSubmit={submit} aria-label="Umpan balik outfit">
       <label>Status<select value={feedback} disabled={pending}
         onChange={event => {
@@ -52,7 +52,7 @@ export function LookCard({ accountId, look }: { accountId: string; look: Look })
       <label>Catatan (opsional)<input value={note} maxLength={160} disabled={pending}
         onChange={event => setNote(event.target.value)} /></label>
       <div className="form-actions">
-        <button type="submit" className="button secondary" disabled={pending}>{pending ? "Memproses…" : "Simpan umpan balik"}</button>
+        <button type="submit" className="button primary" disabled={pending}>{pending ? "Memproses…" : "Simpan umpan balik"}</button>
         <button type="button" className="text-button" disabled={pending} onClick={() => persist({ kind: "delete" })}>Hapus dari lookbook</button>
       </div>
     </form>

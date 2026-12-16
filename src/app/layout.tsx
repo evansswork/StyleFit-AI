@@ -1,8 +1,10 @@
 import { PhotoProvider } from "@/features/photo/photos";
 import type { Metadata } from "next";
 import { GuestWardrobeProvider } from "@/features/wardrobe/guest-wardrobe";
+import "@fontsource/unbounded/latin-600.css";
 import "@fontsource/unbounded/latin-900.css";
 import "./globals.css";
+import "./collection.css";
 
 export const metadata: Metadata = {
   title: { default: "StyleFit AI — Gaya dari lemarimu", template: "%s | StyleFit AI" },

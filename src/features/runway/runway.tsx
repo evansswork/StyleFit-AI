@@ -84,6 +84,8 @@ export function Runway() {
       <nav aria-label="Navigasi utama">
         <Link href="/inspirasi">Inspirasi</Link>
         <Link href="/stylist">Coba stylist</Link>
+        <Link href="/lookbook">Lookbook</Link>
+        <Link href="/akun">Akun</Link>
       </nav>
       <Link className="open-studio" href="/studio">Studio 3D <ArrowUpRightIcon size={17} /></Link>
     </header>

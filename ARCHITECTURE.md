@@ -149,7 +149,7 @@ The [bundled studio wardrobe](public/avatar/README.md) contains a portrait, hand
 
 The homepage loads Three.js dynamically for the fabric backdrop and on-demand garment previews. The dressed mannequin lives at `/studio`. Studio controls support 360° rotation and 80–160% zoom. The stylist retains 80–130% zoom and relative fine tuning of height and width. Both use the same scene lifecycle. The client redraws on input and resize. Renderer and mesh resources are disposed when the viewer closes. WebGL failure returns to the existing 2D illustration.
 
-The viewer decodes the local meshopt-compressed GLB on demand. Full-body, portrait and trouser framing use the same scene. The drama photo is a separate editorial reference. No user photo is used to construct the model.
+The viewer decodes the local meshopt-compressed GLB on demand. Full-body, portrait and trouser framing use the same scene. No user photo is used to construct the model.
 
 The demo can load one product scan identified by source and SKU. It lives in a separate compressed GLB and loads only when requested. The avatar keeps the generic footwear visible until the asset is ready. The optional scan changes the rendering for the footwear slot while keeping the selected item IDs and recommendations intact. The source package supplies one shoe. The preview mirrors it for the opposite foot and reports exterior bounds measured from the original mesh.
 

@@ -168,12 +168,7 @@ export function OutfitPreview({ items, startIn3D, demo, shoesLocked, children }:
           {winterLayers.map(layer => <li key={layer.id}><strong>{layer.label}</strong> · {layer.garment}</li>)}
         </ol>}
       </>}
-      <aside className="avatar-reference" aria-label="Referensi foto dan sumber avatar">
-        <figure>
-          <Image src="/demo/sunrise-through-the-rain.png" alt="Dua orang berkemeja putih berbagi earphone"
-            width={640} height={360} unoptimized />
-          <figcaption><strong>Foto referensi outfit</strong>Sunrise Through the Rain Concept Idea</figcaption>
-        </figure>
+      <aside className="avatar-reference" aria-label="Sumber avatar">
         <p>Model studio diadaptasi dari aset <a href="https://www.innerscene.com/tools/library/3d-parts/daniel-3d-person-standing-casual-f788af5a">Innerscene</a> berbasis MakeHuman dan potret 3D <a href="https://grab3d.com/models/anatomy/human-head/">Grab3D</a>. <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></p>
       </aside>
     </div>}

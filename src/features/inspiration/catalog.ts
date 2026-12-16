@@ -13,7 +13,7 @@ export type Inspiration = {
 
 export const rainInspiration: Inspiration = {
   slug: "sunrise-through-the-rain",
-  title: "Sunrise Through the Rain Concept Idea",
+  title: "Monokrom kampus",
   drama: "Sunshine Through the Rain",
   stylingNote: "Mulai dari kemeja putih yang rapi. Untuk padu padan kampus, coba celana gelap dan sneakers polos dari lemarimu.",
   sourceUrl: "https://www.netflix.com/id-en/title/83112494",

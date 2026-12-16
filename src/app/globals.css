@@ -5,16 +5,18 @@
 
 :root {
   color-scheme: dark;
-  --paper: #0e1119;
-  --surface: #171c26;
+  --paper: #060912;
+  --surface: #101521;
   --ink: #f5f6f7;
   --muted: #b4bbc3;
   --accent: #a1e6dd;
   --accent-hover: #c2f6ed;
-  --tint: #222936;
-  --line: #3b424b;
-  --control: #67737c;
+  --tint: #192237;
+  --line: #273249;
+  --control: #485772;
   --display: system-ui, sans-serif;
+  --headline: Unbounded, sans-serif;
+  --spotlight: radial-gradient(ellipse at 50% 43%, #72819a 0%, #384963 34%, #192239 62%, #090e1b 93%);
 }
 
 html { scroll-behavior: smooth; scroll-padding-top: 24px; }
@@ -58,11 +60,6 @@ em { color: var(--accent); }
 }
 .brand-ai { font-size: .7rem; letter-spacing: 0; color: var(--accent); align-self: flex-start; margin-top: 5px; }
 nav { display: flex; align-items: center; gap: 24px; font-size: .9rem; }
-.empty-preview img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
 .photo-entrance { animation: photo-arrive 1.15s cubic-bezier(.2, .65, .3, 1) both; }
 @keyframes photo-arrive {
   from { transform: translateY(9px); opacity: .8; }
@@ -131,7 +128,7 @@ nav { display: flex; align-items: center; gap: 24px; font-size: .9rem; }
   filter: drop-shadow(2px 4px 2px #34445124);
   animation: garment-change .22s ease-out both;
 }
-.garment-image svg { width: 100%; height: 100%; }
+.garment-image .piece-image { width: 100%; height: 100%; }
 .garment-label { font-size: .75rem; color: var(--muted); }
 .outfit-art figcaption { margin-top: 10px; font-size: .78rem; color: var(--muted); }
 @keyframes garment-change {
@@ -224,14 +221,12 @@ select { padding-right: 22px; }
 .item-form h3 { margin-bottom: 12px; }
 .stylist-stage { padding: clamp(14px, 2vw, 22px); border-radius: 14px; background: var(--tint); }
 .stylist-stage h2 { font-size: clamp(1.8rem, 3.25vw, 2.55rem); }
-.empty-preview { padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
-.empty-preview figcaption { padding: 8px 4px 1px; color: var(--muted); font-size: .8rem; }
 .stage-hint { margin-top: 12px; color: var(--muted); font-size: .875rem; }
 .preview-options { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .outfit-results { display: grid; gap: 12px; margin-top: 14px; }
 .result-card[data-preview="true"] { border-color: var(--accent); }
-.result-card ul { display: grid; gap: 6px; margin-block: 12px; }
-.result-card li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .9rem; overflow-wrap: anywhere; }
+.result-card > ul { display: grid; gap: 6px; margin-block: 12px; }
+.result-card > ul > li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .9rem; overflow-wrap: anywhere; }
 .result-card p { font-size: .85rem; color: var(--muted); margin-block: 6px; }
 .result-card p.result-cost { padding-top: 9px; margin-top: 10px; border-top: 1px solid var(--line); color: var(--ink); font-weight: 650; }
 .error-message { margin-top: 12px; padding: 12px; border: 1px solid #c65b5b; border-radius: 8px; background: #fff1f1; color: #8c2222; font-size: .9rem; }
@@ -268,7 +263,7 @@ select { padding-right: 22px; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
-.account-page { max-width: 600px; }
+
 .account-page .privacy-note { margin-bottom: 16px; }
 .account-page .form-actions { margin-top: 8px; }
 .account-back { display: inline-flex; align-items: center; padding-inline: 0; }
@@ -280,15 +275,6 @@ select { padding-right: 22px; }
 .lookbook-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
 .lookbook-grid .result-card h2 { margin-bottom: 14px; font-size: 1.7rem; }
 .inline-link { text-decoration: underline; text-underline-offset: 3px; }
-.inspiration-search { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; max-width: 620px; margin-bottom: 16px; }
-.inspiration-search label { flex: 1 1 220px; margin: 0; }
-.inspiration-list { display: grid; gap: 16px; }
-.inspiration-card { display: flex; align-items: center; flex-wrap: wrap; gap: clamp(16px, 3vw, 32px); }
-.inspiration-card img { width: min(100%, 488px); height: auto; border-radius: 8px; }
-.inspiration-copy { flex: 1 1 300px; min-width: 0; overflow-wrap: anywhere; }
-.inspiration-copy h2 { margin-block: 5px 10px; }
-.inspiration-copy .form-actions { margin-top: 16px; }
-.admin-page { max-width: 760px; }
 .admin-page textarea { min-height: 80px; padding: 8px 10px; border: 1px solid var(--control); border-radius: 7px; font-weight: 400; }
 .checkbox-label { flex-direction: row; align-items: center; min-height: 44px; }
 .checkbox-label input { width: 19px; min-height: auto; padding: 0; }
@@ -307,7 +293,7 @@ select { padding-right: 22px; }
   max-height: 590px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: radial-gradient(ellipse at 47% 39%, #777e86, #32373e);
+  background: var(--spotlight);
 }
 .avatar-preview figcaption { margin-top: 8px; color: var(--muted); font-size: .8rem; }
 .avatar-preview canvas:active { cursor: grabbing; }
@@ -329,10 +315,6 @@ select { padding-right: 22px; }
   color: var(--muted);
   font-size: .8rem;
 }
-.avatar-reference img { width: 100%; height: auto; border-radius: 6px; }
-.avatar-reference figcaption { display: grid; gap: 3px; margin-top: 8px; }
-.avatar-reference strong { color: var(--ink); }
-.avatar-reference p { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; }
 .avatar-reference a { text-decoration: underline; text-underline-offset: 2px; }
 .studio-picker { margin-top: 12px; border-block: 1px solid var(--line); }
 .studio-picker summary { cursor: pointer; padding-block: 12px; font-weight: 650; }
@@ -345,11 +327,6 @@ select { padding-right: 22px; }
 .scan-views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .scan-views button { margin: 0; padding: 4px; font-size: .75rem; line-height: 1.25; }
 .scan-views img { width: 100%; height: auto; display: block; border-radius: 4px; margin-bottom: 4px; }
-@media (min-width: 1110px) {
-  .avatar-reference { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: center; }
-  .avatar-reference p { margin: 0; border: 0; padding: 0; }
-}
-
 .size-guide { padding-bottom: 4px; }
 .size-guide[open] { padding-bottom: 14px; }
 .size-fields { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; margin-top: 8px; }

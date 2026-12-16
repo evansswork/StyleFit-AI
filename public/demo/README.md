@@ -1,12 +1,10 @@
 # Aset demo
 
-Foto `sunrise-through-the-rain.png` berasal dari lampiran pemilik untuk [Sunshine Through the Rain](https://www.netflix.com/id-en/title/83112494). Studio dan stylist menggunakan PNG yang sama pada rasio aslinya. Animasi CSS diterapkan ke bingkai, sedangkan file foto dipertahankan persis.
-
-Ilustrasi pakaian pada `src/components/outfit-art.tsx` memakai bentuk vektor generik yang mewakili kategori dan warna 2D. Identifier serta atribut contoh berada di `src/features/demo/data.ts`.
+Ilustrasi pakaian pada `src/components/outfit-art.tsx` memakai render lokal dari koleksi studio dengan warna sesuai item. Identifier serta atribut contoh berada di `src/features/demo/data.ts`.
 
 ## Jaket beranda
 
-`public/demo/windbreaker.webp` dibuat dengan alat bawaan ImageGen untuk kampanye StyleFit dan dikonversi ke WebP transparan. Ini gambar editorial statis. Pratinjau 3D kemeja dan sneaker berasal dari aset studio. Font Unbounded 900 disajikan lokal dari paket Fontsource.
+`public/demo/windbreaker.webp` dibuat dengan alat bawaan ImageGen untuk kampanye StyleFit dan dikonversi ke WebP transparan. Ini gambar editorial statis. Pratinjau 3D kemeja dan sneaker berasal dari aset studio. Font Unbounded 600 dan 900 disajikan lokal dari paket Fontsource.
 
 Prompt asli
 

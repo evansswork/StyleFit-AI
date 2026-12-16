@@ -47,7 +47,7 @@ test("studio changes items, respects locks and hands choices to the stylist with
 
 test("guest can add, correct, lock, and use their own clothes; a reload clears the draft", async ({ page }) => {
   await page.goto("/stylist");
-  await expect(page.getByText("Sunrise Through the Rain Concept Idea", { exact: true })).toBeVisible();
+  await expect(page.getByText("Contoh casual", { exact: true })).toBeVisible();
   await page.screenshot({ path: `test-results/stylist-empty-${test.info().project.name}.png`, fullPage: true });
   await expect(page.getByText("Draft sementara di tab ini.", { exact: true })).toBeVisible();
   const createOutfit = page.getByRole("button", { name: "Buat kombinasi" });
@@ -115,10 +115,10 @@ test("invalid query values recover to known items and keyboard controls work", a
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Lewati ke isi utama" })).toBeFocused();
   await panel(page, "Outfit");
-  const photo = page.getByRole("img", { name: /Dua orang berkemeja putih berbagi earphone/ });
+  const photo = page.getByRole("img", { name: /Kemeja koleksi studio/ });
   await expect(photo).toBeVisible();
-  await expect(photo).toHaveAttribute("src", "/demo/sunrise-through-the-rain.png");
-  await expect.poll(() => photo.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBe(640);
+  await expect(photo).toHaveAttribute("src", "/avatar/pieces/Shirt.webp");
+  await expect.poll(() => photo.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBe(480);
   const layout = await photo.evaluate(image => {
     const photoBox = image.getBoundingClientRect();
     const hero = document.querySelector(".room-layout")!.getBoundingClientRect();
@@ -130,7 +130,7 @@ test("invalid query values recover to known items and keyboard controls work", a
       animation: getComputedStyle(image.parentElement!).animationName,
     };
   });
-  expect(layout.photoRatio).toBeCloseTo(16 / 9, 2);
+  expect(layout.photoRatio).toBeCloseTo(1, 2);
   expect(layout.leftOffset).toBeLessThan(1);
   expect(layout.rightOffset).toBeLessThan(1);
   expect(layout.animation).toBe(test.info().project.name === "mobile-360" ? "none" : "photo-arrive");
@@ -158,17 +158,17 @@ test("guest can open a sourced inspiration and keep their own wardrobe in the st
   await page.getByRole("searchbox", { name: "Judul drama atau inspirasi" }).fill("Judul belum tersedia");
   await page.getByRole("button", { name: "Cari", exact: true }).click();
   await expect(page.getByRole("link", { name: "Buat gaya dari lemarimu" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Sunrise Through the Rain Concept Idea" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Monokrom kampus" })).toHaveCount(0);
   const search = page.getByRole("searchbox", { name: "Judul drama atau inspirasi" });
   await search.fill("SUNSHINE");
   await search.press("Enter");
-  await expect(page.getByRole("heading", { name: "Sunrise Through the Rain Concept Idea" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Monokrom kampus" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: `test-results/inspiration-${test.info().project.name}.png`, fullPage: true, animations: "disabled" });
   await expect(page.getByRole("link", { name: "Sumber judul" })).toHaveAttribute("href", "https://www.netflix.com/id-en/title/83112494");
   await page.getByRole("link", { name: "Coba gaya Smart casual" }).click();
   await expect(page.getByRole("combobox", { name: "Gaya", exact: true })).toHaveValue("smart-casual");
-  await expect(page.getByText("Ide awal · Sunrise Through the Rain Concept Idea.")).toBeVisible();
+  await expect(page.getByText("Ide awal · Monokrom kampus.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Edit Kemeja dari lemariku" })).toBeVisible();
 });
 
@@ -256,8 +256,8 @@ test("3D renders the chosen outfit and supports rotation, zoom, proportions, and
   await expect(height).toHaveValue("100");
   await expect(width).toHaveValue("100");
   await expect(outer).toBeChecked();
-  const reference = page.getByRole("complementary", { name: "Referensi foto dan sumber avatar" });
-  await expect(reference.getByRole("img")).toHaveAttribute("src", "/demo/sunrise-through-the-rain.png");
+  const reference = page.getByRole("complementary", { name: "Sumber avatar" });
+  await expect(page.locator(".avatar-reference img")).toHaveCount(0);
   await expect(reference.getByRole("link", { name: "CC0" })).toBeVisible();
   const outfitFrame = await avatar.screenshot();
   await page.getByRole("button", { name: "Detail celana" }).press("Enter");
@@ -299,13 +299,13 @@ test("no WebGL keeps the outfit and its 2D preview available", async ({ page }) 
   await expect(page.getByRole("article", { name: "Kombinasi 1", exact: true })).toBeVisible();
 });
 
-test("a missing studio asset preserves the photo and the 2D outfit", async ({ page }) => {
+test("a missing studio asset preserves attribution and the 2D outfit", async ({ page }) => {
   await page.route("**/avatar/studio-wardrobe.glb", route => route.abort());
   await page.goto("/stylist?demo=1");
   await page.getByRole("button", { name: "Avatar 3D", exact: true }).click();
   await expect(page.getByText(/Preview 3D tidak dapat dimuat/)).toBeVisible();
   await expect(page.getByRole("img", { name: "Ilustrasi Kaus putih" })).toBeVisible();
-  await expect(page.getByRole("complementary", { name: "Referensi foto dan sumber avatar" }).getByRole("img")).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Sumber avatar" }).getByRole("link", { name: "CC0" })).toBeVisible();
 });
 
 test("a studio garment swap keeps the camera and locked pieces", async ({ page }) => {
@@ -664,4 +664,22 @@ test("photo fitting survives 3D loss, change of cut and cancellation", async ({ 
   await expect(page.locator(".stage-ruler")).toBeVisible({ timeout: 15000 });
   await page.getByRole("button", { name: "Batalkan foto" }).click();
   await expect(page.getByRole("button", { name: "Milikku (0)" })).toBeVisible();
+});
+
+test("shared navigation and garment artwork work on guest routes", async ({ page }) => {
+  await page.goto("/stylist");
+  const nav = page.getByRole("navigation", { name: "Navigasi utama" });
+  await expect(nav.getByRole("link", { name: "Coba stylist" })).toHaveAttribute("aria-current", "page");
+  for (const path of ["lookbook", "akun", "admin/inspirasi", "tidak-ada"]) {
+    if (path === "lookbook") await nav.getByRole("link", { name: "Lookbook saya" }).click();
+    else await page.goto("/" + path);
+    await expect(page).toHaveURL(new RegExp("/" + path + "$"));
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator('img[src*="sunrise"]')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: "test-results/" + path.replace("/", "-") + "-" + test.info().project.name + ".png" });
+  }
+  await page.getByRole("link", { name: "Buka Studio 3D" }).click();
+  await expect(page.locator(".stage-ruler")).toBeVisible({ timeout: 15000 });
+  await page.screenshot({ path: "test-results/studio-" + test.info().project.name + ".png" });
 });

@@ -23,7 +23,7 @@
 .runway header { top: 3.3%; }
 .room-header .wordmark, .runway .wordmark { font-family: Unbounded, sans-serif; font-weight: 900; font-size: 17px; letter-spacing: -.025em; }
 .room-header .brand-mark, .runway .brand-mark { font-family: system-ui,sans-serif; border-radius: 50%; font-size: 19px; color: #07151d; }
-.runway nav { position: absolute; left: 50%; transform: translateX(-50%); gap: 36px; white-space: nowrap; }
+.runway nav { position: absolute; left: 50%; transform: translateX(-50%); gap: clamp(15px, 2.6vw, 36px); white-space: nowrap; }
 .runway nav a { padding: 12px 0; color: #d3d8e6; }
 .runway nav a:hover { color: var(--accent); }
 .runway button, .open-studio { display: inline-flex; align-items: center; justify-content: center; border-radius: 100px; transition: background-color .25s, color .25s; }

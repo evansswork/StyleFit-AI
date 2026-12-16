@@ -140,3 +140,9 @@ Local macOS checks passed with Node 24.14.0. The run included lint, typecheck, 1
 For U24, use a flat garment with a contrasting background. Check the print at multiple angles, switch sides, adjust the silhouette and compare against the source. See `test-results/landing-desktop.png` and `test-results/photo-fit-desktop.png` or the mobile equivalents after running the guest suite. These local screenshots are excluded from Git.
 
 The projection approximates the photographed surface on one of five existing cuts. Angled photos, complex backgrounds, side seams and missing views limit fidelity. No garment-specific sewing pattern, physical sizing, body scan or provider inference is included. Real-device testing, owner acceptance and deployment remain open.
+
+## Shared fashion studio interface, December 16, 2026
+
+The main branch integrates photo fitting from #1 and applies the runway palette, local garment imagery, typography and navigation across studio, stylist, inspiration search, lookbook, account, profile, catalog editing and missing pages. The former drama still, unused Caveat font directory and retired portrait prototype were removed. The catalog retains the original drama as a searchable source and preserves existing URLs.
+
+Local checks passed with Node 24.14.0. Lint, typecheck and the production build passed. The suite passed 10 budget checks, 38 unit tests, 54 Chromium guest cases and four local account cases. WebKit opened the public screens at 1366 and 360 px. U25 covers navigation, layout and garment labels. The signed-in lookbook now checks label bounds for each outfit tile. Local evidence is in test-results. Physical devices and owner acceptance remain untested.

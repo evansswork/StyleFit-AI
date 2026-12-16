@@ -10,7 +10,7 @@ import {
 } from "@phosphor-icons/react";
 import { SiteHeader } from "@/components/site-header";
 import { BodyControls } from "../avatar/body-controls";
-import { garmentTemplate } from "../avatar/garment-template";
+import { Thumbnail } from "@/components/outfit-art";
 import { useGuestWardrobe } from "../wardrobe/guest-wardrobe";
 import { fitsContext, slotNames, slots, type Item, type Selection, type Style, type Weather } from "../styling/engine";
 import { changeDemoContext, demoHref, demoItems, preset, type DemoState } from "./data";
@@ -29,14 +29,6 @@ const panels = [
   { id: "body", label: "Tubuh", icon: PersonIcon },
   { id: "outfit", label: "Outfit", icon: SlidersHorizontalIcon },
 ] as const;
-
-function Thumbnail({ item }: { item: Item }) {
-  const photo = usePhotos().saved[item.id];
-  if (photo) return <PhotoThumb image={photo.front} label={"Foto " + item.name} />;
-  const src = 'url("/avatar/pieces/' + garmentTemplate(item) + '.webp")';
-  return <span className="piece-image" role="img" aria-label={"Ilustrasi " + item.name}
-    style={{ maskImage: src, backgroundImage: src, backgroundColor: item.color }} />;
-}
 
 type Account = { id: string; name: string; items: Item[]; preferences?: { style: Style; weather: Weather } };
 export function DemoStudio({ account, accountsEnabled, unavailable }: {
@@ -158,10 +150,9 @@ export function DemoStudio({ account, accountsEnabled, unavailable }: {
               </div>;
             })}
           </section>
-          <Link className="rain-reference photo-entrance" href="/inspirasi">
-            <Image src="/demo/sunrise-through-the-rain.png" alt="Dua orang berkemeja putih berbagi earphone"
-              width={640} height={360} unoptimized />
-            <span>Sunrise Through the Rain Concept Idea</span><ArrowUpRightIcon />
+          <Link className="studio-discover photo-entrance" href="/inspirasi">
+            <Image src="/avatar/pieces/Shirt.webp" alt="Kemeja koleksi studio" width={480} height={480} unoptimized />
+            <span>Jelajahi inspirasi</span><ArrowUpRightIcon />
           </Link>
         </div>}
       </div>
@@ -177,7 +168,7 @@ export function DemoStudio({ account, accountsEnabled, unavailable }: {
           </div>
           <div className="photo-launch">
             <ChoosePhoto label="Unggah foto baju" />
-            <p>Foto depan di alas polos · JPG, PNG, WebP hingga 10 MB</p>
+            <p>Alas polos · JPG, PNG, WebP · Maks. 10 MB</p>
             {photos.error && <div role="alert">{photos.error}</div>}
           </div>
           <div className="switcher" role="group" aria-label="Sumber pakaian">

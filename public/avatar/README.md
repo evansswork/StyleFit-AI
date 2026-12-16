@@ -14,12 +14,6 @@ The viewer loads `studio-wardrobe.glb` on demand. The following source assets ar
 
 Garments were split from the source meshes, fitted to one standing pose and given neutral dye maps that retain seams and wear. Cropped shirt panels sit inside the jacket. Hands and sleeve coverage switch together. The portrait was reduced with UV seams preserved, fitted at the neck, and packaged with its color and normal maps. The final GLB uses meshoptimizer compression. These are shape and color approximations. A product-specific model requires its own licensed geometry.
 
-## Previous portrait prototype
-
-The bundled head and its texture maps derive from *Infinite, 3D Head Scan* by Lee Perry-Smith / Infinite Realities. It is distributed under [Creative Commons Attribution 3.0 Unported](https://creativecommons.org/licenses/by/3.0/). The [upstream license notice](LeePerrySmith_License.txt) is included.
-
-Source files came from the [Three.js example asset](https://github.com/mrdoob/three.js/tree/4500a366ccfd5a59aa2ed296c386fa42bb4edb8c/examples/models/gltf/LeePerrySmith). StyleFit packages the geometry, color map, and tangent-space normal map in a self-contained GLB, drops the example camera and light, and crops and scales the bust at render time. The drama still in the reference card is a separate asset.
-
 ## Scanned product preview
 
 Adidas Adistar Boost M (SKU F32290, GTIN 887383314715), Google Scanned Objects, © 2020 Google LLC. [Original scan, thumbnails and metadata](https://fuel.gazebosim.org/1.0/GoogleResearch/models/adistar_boost_m) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Source archive version 1.

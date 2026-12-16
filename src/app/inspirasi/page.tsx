@@ -1,9 +1,9 @@
 import Form from "next/form";
-import Image from "next/image";
+import { Collection, PageTitle } from "@/components/collection";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-header";
-import { rainInspiration, type Inspiration } from "@/features/inspiration/catalog";
+import type { Inspiration } from "@/features/inspiration/catalog";
 import { styleNames } from "@/features/styling/engine";
 import { readInspiration } from "@/server/inspiration";
 
@@ -27,14 +27,11 @@ export default async function InspirationPage({ searchParams }: {
 
   return <>
     <SiteHeader />
-    <main id="main" className="shell stylist-page">
-      <div className="stylist-intro">
-        <h1>Inspirasi <em>outfit</em></h1>
-        <p>Ambil satu ide dari drama, lalu padukan dengan pakaian yang kamu punya.</p>
-      </div>
-      {!unavailable && <Form key={titleQuery} role="search" aria-label="Cari inspirasi" action="/inspirasi" className="panel inspiration-search">
-        <label>Judul drama atau inspirasi
-          <input name="q" type="search" defaultValue={titleQuery} maxLength={90} />
+    <main id="main" className="shell stylist-page inspiration-page">
+      <PageTitle title="Inspirasi"><p>Dari layar ke lemari. Temukan gaya dari drama favoritmu.</p></PageTitle>
+      {!unavailable && <Form key={titleQuery} role="search" aria-label="Cari inspirasi" action="/inspirasi" className="inspiration-search">
+        <label><span className="sr-only">Judul drama atau inspirasi</span>
+          <input name="q" placeholder="Cari drama atau gaya" type="search" defaultValue={titleQuery} maxLength={90} />
         </label>
         <button className="button primary" type="submit">Cari</button>
         {titleQuery && <Link href="/inspirasi" className="text-button account-back">Lihat semua</Link>}
@@ -45,11 +42,11 @@ export default async function InspirationPage({ searchParams }: {
           <Link href="/stylist" className="text-button account-back">Buat gaya dari lemarimu</Link>
         </div>
         : <div className="inspiration-list">{entries.map(entry => <article className="panel inspiration-card" key={entry.slug}>
-          {entry.slug === rainInspiration.slug && <Image src="/demo/sunrise-through-the-rain.png"
-            alt="Dua orang berkemeja putih berbagi earphone" width={640} height={360} unoptimized />}
+          <Collection casual={entry.style === "casual"} color={entry.topColor} />
           <div className="inspiration-copy">
-            <p className="fine-print">{entry.drama}</p>
+            <p className="edition">{styleNames[entry.style]}</p>
             <h2>{entry.title}</h2>
+            <p className="source-drama">Terinspirasi dari {entry.drama}</p>
             <p>{entry.stylingNote}</p>
             <div className="form-actions">
               <Link href={`/stylist?inspiration=${encodeURIComponent(entry.slug)}`} className="button primary">Coba gaya {styleNames[entry.style]}</Link>

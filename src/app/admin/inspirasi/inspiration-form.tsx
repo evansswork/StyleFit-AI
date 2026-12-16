@@ -41,6 +41,7 @@ export function InspirationForm({ editor, entry }: { editor: string; entry?: Ins
 
   const title = entry ? `Edit ${entry.title}` : "Tambah inspirasi";
   return <section className="panel">
+    {entry && <p className="edition">{entry.active ? "Tayang" : "Draf"}</p>}
     <h2>{title}</h2>
     <form onSubmit={submit} aria-label={title}>
       {!entry && <label>Slug<input name="slug" required maxLength={64} pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="contoh-gaya-kampus" /></label>}

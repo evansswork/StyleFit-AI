@@ -186,3 +186,9 @@ Cakupan aktif adalah F00 penuh, serta bagian guest/manual F01/F03/F06/F07/F14. U
 3. Ubah lebar, panjang dan ukuran tubuh. Putar model, coba reset dan ganti potongan. Uji tampilan 2D saat WebGL hilang. Batalkan dan periksa jumlah item.
 4. Simpan sebagai tamu. Pastikan motif terlihat di manekin. Lepaskan foto dan pasang ulang ke item yang sama. Periksa tidak ada duplikat. Coba kategori terkunci, lanjutkan ke stylist, lalu muat ulang.
 5. Ulangi dengan akun uji. Periksa permintaan jaringan saat memilih dan menyimpan. Foto, nama file, koreksi dan ukuran tubuh tidak boleh dikirim. Atribut pakaian tetap ada setelah reload, tekstur hilang.
+
+## U25 · Navigasi dan koleksi visual
+
+- Dari stylist, buka Lookbook, Akun, admin dan halaman yang tidak ada. Periksa navigasi keyboard, judul halaman, penanda halaman aktif dan lebar konten di desktop serta HP.
+- Coba lemari kosong dan berisi. Ubah gaya dan bandingkan ilustrasi, lalu buka pratinjau manekin. Foto pakaian milik pengguna hanya muncul bila dipilih.
+- Dengan akun uji, simpan satu outfit, periksa label tiap pakaian dalam Lookbook dan simpan umpan balik. Periksa profil dan halaman kelola inspirasi menggunakan akun admin uji.

@@ -71,6 +71,13 @@ test("an account keeps wardrobe, looks, and feedback private across visits", asy
   await page.getByRole("button", { name: "Simpan ke lookbook" }).click();
   await page.getByRole("link", { name: "Buka lookbook" }).click();
   await expect(page.getByRole("article")).toContainText("Kemeja akun pertama");
+  await expect(page.getByRole("heading", { level: 1, name: /Lookbook/i })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expect(page.locator(".lookbook-grid .garment")).toHaveCount(3);
+  expect(await page.locator(".lookbook-grid .garment").evaluateAll(cards => cards.every(card =>
+    card.querySelector(".garment-label")!.getBoundingClientRect().bottom <= card.getBoundingClientRect().bottom + 1
+  ))).toBe(true);
+  await page.screenshot({ path: "test-results/lookbook-signed-" + test.info().project.name + ".png" });
   await page.getByRole("combobox", { name: "Status", exact: true }).selectOption("worn");
   await page.getByLabel("Catatan (opsional)").fill("Nyaman dipakai");
   await page.getByRole("button", { name: "Simpan umpan balik" }).click();
@@ -121,9 +128,15 @@ test("an account keeps wardrobe, looks, and feedback private across visits", asy
   await expect(page.getByRole("combobox", { name: "Gaya", exact: true })).toHaveValue("smart-casual");
   await expect(page.getByRole("combobox", { name: "Konteks cuaca", exact: true })).toHaveValue("cool");
   await page.getByRole("link", { name: "Profil", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /Profil/i })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: "test-results/profile-signed-" + test.info().project.name + ".png" });
   await page.getByRole("link", { name: "Kelola inspirasi" }).click();
   const slug = "uji-" + crypto.randomUUID();
   const title = "Gaya kampus " + slug;
+  await expect(page.getByRole("heading", { level: 1, name: /Kelola inspirasi/i })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: "test-results/admin-signed-" + test.info().project.name + ".png" });
   const create = page.getByRole("form", { name: "Tambah inspirasi" });
   await create.getByLabel("Slug", { exact: true }).fill(slug);
   await create.getByLabel("Judul inspirasi").fill(title);

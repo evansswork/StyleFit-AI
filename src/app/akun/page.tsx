@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { accountServices } from "@/server/auth";
@@ -28,8 +29,13 @@ export default async function AccountPage({ searchParams }: {
   return <>
     <SiteHeader />
     <main id="main" className="shell stylist-page account-page">
+      <div className="account-art" aria-hidden="true">
+        <Image src="/demo/windbreaker.webp" width={900} height={900} alt="" unoptimized />
+        <span>STYLEFIT</span>
+      </div>
+      <div className="account-content">
       <div className="stylist-intro">
-        <h1>Akun <em>StyleFit</em></h1>
+        <h1>{profile ? "Profil" : "Akun"}</h1>
         <p>{profile ? "Atur nama dan pilihan awal saat membuka stylist." : "Masuk agar lemarimu bisa dibuka lagi."}</p>
       </div>
       {!enabled ? <section className="panel"><h2>Akun belum aktif</h2><p>Stylist tetap tersedia untuk dicoba sebagai guest.</p></section>
@@ -41,6 +47,7 @@ export default async function AccountPage({ searchParams }: {
         </>
         : <AccountForm resetToken={resetToken} invalidLink={Boolean(query.error)} verified={query.verified === "1"} />}
       <Link href="/stylist" className="text-button account-back">Kembali ke stylist</Link>
+      </div>
     </main>
   </>;
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Collection, PageTitle } from "@/components/collection";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { accountServices } from "@/server/auth";
@@ -19,15 +20,14 @@ export default async function LookbookPage() {
   return <>
     <SiteHeader />
     <main id="main" className="shell stylist-page">
-      <div className="stylist-intro">
-        <h1>Lookbook <em>kamu</em></h1>
-        <p>Buka kembali kombinasi yang sudah kamu simpan.</p>
-      </div>
+      <PageTitle title="Lookbook" action={<Link href="/stylist" className="button secondary">Buat outfit</Link>}>
+        <p>Buka kembali kombinasi favoritmu dan catat mana yang kamu pakai.</p>
+      </PageTitle>
       {failed ? <p className="error-message" role="alert">Lookbook belum bisa dimuat. Muat ulang untuk mencoba lagi.</p>
-        : !data ? <div className="panel">
+        : !data ? <div className="panel collection-empty"><Collection />
           <p>{accountServices() ? "Masuk untuk membuka lookbook." : "Lookbook tersedia saat akun lokal diaktifkan."}</p>
           {accountServices() && <Link href="/akun" className="text-button account-back">Masuk</Link>}
-        </div> : !data.looks.length ? <section className="panel">
+        </div> : !data.looks.length ? <section className="panel collection-empty"><Collection />
           <h2>Belum ada outfit tersimpan</h2>
           <p>Buat kombinasi dari lemari lalu simpan pilihan yang kamu suka.</p>
         </section> : <div className="lookbook-grid">

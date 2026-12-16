@@ -1,6 +1,7 @@
 "use client";
 
-import Image from "next/image";
+import { Collection, PageTitle } from "@/components/collection";
+import { ArrowUpRightIcon, CheckCircleIcon, PlusCircleIcon, CubeIcon, MagicWandIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createAuthClient } from "better-auth/react";
@@ -241,7 +242,7 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
 
   const actions = <>
     <div className="stylist-actions">
-      <button type="button" className="button primary" onClick={recommend}>Buat kombinasi</button>
+      <button type="button" className="button primary" onClick={recommend}><MagicWandIcon size={18} />Buat kombinasi</button>
       {outfits.length > 0 && <a className="text-button account-back" href="#result-title">Lihat hasil outfit</a>}
     </div>
     {error && <p className="error-message" role="alert">{error}</p>}
@@ -250,11 +251,10 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
   </>;
 
   return <>
-    <div className="stylist-intro stylist-heading">
-      <h1>Stylist</h1>
+    <PageTitle title="Stylist" action={<Link href="/studio" className="button secondary"><CubeIcon size={19} />Studio foto 3D</Link>}>
       <p>{isDemo ? "Kunci item contoh yang kamu suka, lalu bandingkan kombinasi." : "Pilih gaya dan cuaca, lalu susun outfit dari isi lemarimu."}</p>
       {inspiration && <p><strong>Ide awal · {inspiration.title}.</strong> {inspiration.stylingNote}</p>}
-    </div>
+    </PageTitle>
     <div className="stylist-grid">
       <div className="stylist-input">
         <section className="panel" aria-labelledby="context-title"><h2 id="context-title">Gaya dan cuaca</h2>
@@ -294,16 +294,18 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
             {!wardrobe.length && <p>Lemari masih kosong.</p>}
             <ul aria-label="Kategori yang sesuai gaya dan cuaca">
               {required.map(slot => <li key={slot} data-ready={readySlots.has(slot)}>
-                <strong>{slotNames[slot]}</strong>
+                {readySlots.has(slot) ? <CheckCircleIcon size={17} weight="fill" /> : <PlusCircleIcon size={17} />}<strong>{slotNames[slot]}</strong>
                 <span>{readySlots.has(slot) ? "Siap" : "Belum siap"}</span>
               </li>)}
             </ul>
           </div>}
           {(isDemo || !missingSlot) && actions}
           {!isDemo && <form className="item-form" onSubmit={saveItem} aria-label="Form pakaian">
-            <h3>{editingId ? "Edit pakaian" : "Tambah pakaian"}</h3>
+            <div className="panel-title"><h3>{editingId ? "Edit pakaian" : "Tambah pakaian"}</h3>
+              {!editingId && <Link href="/studio" className="text-button">Dari foto <ArrowUpRightIcon /></Link>}
+            </div>
             {editingId && photos.saved[editingId] && <p className="privacy-note">Mengubah kategori atau warna akan menghapus tekstur foto.</p>}
-            {!editingId && <Link href="/studio" className="inline-link">Coba foto pakaian di studio 3D</Link>}
+
             <label>Nama pakaian<input ref={itemName} name="name" value={draft.name} maxLength={60} required placeholder="Misalnya, kemeja putih favorit" onChange={event => setDraft({ ...draft, name: event.target.value, slot: draftSlot })} /></label>
             <div className="form-grid">
               <label>Kategori<select value={draftSlot} onChange={event => setDraft({ ...draft, slot: event.target.value as Slot })}>{slots.map(slot => <option value={slot} key={slot}>{slotNames[slot]}</option>)}</select></label>
@@ -365,13 +367,13 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
                 </fieldset>)}
               </details>}
             </OutfitPreview> : <figure className="empty-preview photo-entrance">
-              <Image src="/demo/sunrise-through-the-rain.png" alt="Dua orang berkemeja putih berbagi earphone" width={640} height={360} unoptimized />
-              <figcaption>Sunrise Through the Rain Concept Idea</figcaption>
+              <Collection casual={style === "casual"} color={referenceTopColor || undefined} />
+              <figcaption>Contoh {style === "casual" ? "casual" : "smart casual"}</figcaption>
             </figure>}
           </div>
           {!isDemo && preview.length > 0 && missingSlot && <p className="stage-hint">Bagian kosong memakai pakaian dasar. Tambahkan {slotNames[missingSlot].toLowerCase()} untuk melengkapi outfit.</p>}
           {isDemo && <FootwearSizeGuide />}
-          {!preview.length && <p className="stage-hint">Tambahkan pakaian, lalu buat kombinasi untuk melihat preview di sini.</p>}
+          {!preview.length && <p className="stage-hint">Tambahkan satu pakaian untuk melihatnya di manekin.</p>}
           {isDemo && !outfits.length && <p className="stage-hint">Buat kombinasi untuk melihat alternatif dengan item terkunci.</p>}
         </div>
         <div className="outfit-results">{outfits.map((outfit, index) => <article className="result-card" data-preview={previewIndex === index} key={outfit.items.map(item => item.id).join("|")} aria-label={`Kombinasi ${index + 1}`}>

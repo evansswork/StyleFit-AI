@@ -1,9 +1,9 @@
 /* The fitting room keeps the subject in view while each rail scrolls independently. */
 .fitting-room, .body-controls, .room-header {
   --header: 70px;
-  --room: #161b25;
-  --well: #0a0e15;
-  --edge: #333b4b;
+  --room: var(--surface);
+  --well: var(--paper);
+  --edge: var(--line);
   --soft: #b4bbc3;
   --ice: #a1e6dd;
   --pad: clamp(16px, 1.7vw, 30px);
@@ -27,7 +27,7 @@
   padding: 0 var(--pad);
   align-items: center;
   height: var(--header);
-  background: #10131d;
+  background: #060811;
   border-bottom: 1px solid var(--edge);
 }
 .room-header .wordmark { justify-self: start; }
@@ -67,11 +67,11 @@
 }
 .switcher button { min-height: 38px; border-radius: 7px; color: var(--soft); font-size: 13px; }
 .switcher button:hover { color: white; }
-.switcher button[aria-pressed=true] { background: #353a40; color: white; box-shadow: 0 1px 3px #0004; }
+.switcher button[aria-pressed=true] { background: #243647; color: white; box-shadow: 0 1px 3px #0004; }
 .switcher button[aria-pressed=true] svg { color: var(--ice); }
 .measure { margin-top: 17px; }
 .measure label { flex-direction: row; justify-content: space-between; align-items: center; margin: 0; font-weight: 500; }
-.measure label span { display: flex; align-items: center; color: var(--soft); font-size: 13px; background: #292d32; padding-right: 10px; border-radius: 7px; border: 1px solid #41464d; }
+.measure label span { display: flex; align-items: center; color: var(--soft); font-size: 13px; background: #182234; padding-right: 10px; border-radius: 7px; border: 1px solid #41464d; }
 .measure input[type=text] { min-height: 32px; padding: 2px 7px; width: 54px; font-size: 15px; font-weight: 550; text-align: right; color: white; border: none; background: transparent; }
 .measure input[type=range] {
   display: block;
@@ -90,20 +90,20 @@
 .room-settings .preset-controls, .room-settings .current-look { padding-top: 24px; }
 .outfit-tools h2 { margin-bottom: 15px; }
 .preset-controls .switcher + .switcher { margin-top: 9px; }
-.worn-row { display: grid; grid-template-columns: 38px 1fr 38px 38px; align-items: center; min-height: 48px; font-size: 13px; }
+.worn-row { display: grid; grid-template-columns: 38px minmax(0,1fr) 38px 38px; align-items: center; min-height: 48px; font-size: 13px; }
 .worn-row > span:nth-child(2) { padding-left: 10px; overflow-wrap: anywhere; }
 .worn-row .piece-image { width: 36px; height: 36px; }
-.rain-reference { display: flex; align-items: center; padding: 20px var(--pad); gap: 12px; font-size: 12px; color: var(--soft); }
-.rain-reference img { width: 34%; height: auto; border-radius: 6px; }
-.rain-reference svg { flex-shrink: 0; }
-.rain-reference:hover { color: var(--ice); }
+.studio-discover { display: flex; align-items: center; padding: 20px var(--pad); gap: 12px; font-size: 12px; color: var(--soft); }
+.studio-discover img { width: 34%; height: auto; border-radius: 6px; }
+.studio-discover svg { flex-shrink: 0; }
+.studio-discover:hover { color: var(--ice); }
 
 .room-stage {
   position: relative;
   grid-area: stage;
   isolation: isolate;
   overflow: hidden;
-  background: radial-gradient(ellipse at 47% 39%, #748198 0%, #475366 50%, #242c3c 90%);
+  background: var(--spotlight);
 }
 .room-stage::before {
   content: "";
@@ -161,7 +161,7 @@
   left: 50%;
   transform: translateX(-50%);
   padding: 4px;
-  background: #191d21f5;
+  background: #090e1bf2;
   border: 1px solid #ffffff26;
   border-radius: 14px;
   box-shadow: 0 6px 18px #10151d30;
@@ -204,7 +204,7 @@
 .piece-scroll { overflow: auto; padding: 19px var(--pad); }
 .piece-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px 13px; }
 .piece-grid .piece { display: grid; justify-content: stretch; text-align: left; min-width: 0; gap: 8px; font-size: 13px; align-content: start; overflow-wrap: anywhere; }
-.piece-frame { position: relative; display: grid; place-items: center; background: radial-gradient(ellipse at center, #424e63, #283241); border-radius: 11px; border: 1px solid #ffffff0a; height: clamp(105px, 14.8vh, 166px); }
+.piece-frame { position: relative; display: grid; place-items: center; background: radial-gradient(ellipse at center, #333e56, #171e30); border-radius: 11px; border: 1px solid #ffffff0a; height: clamp(105px, 14.8vh, 166px); }
 .piece-image {
   display: block;
   width: 85%;
@@ -292,7 +292,7 @@
   }
   .room-header { gap: 8px; padding-inline: 14px; }
   .room-header nav { justify-content: flex-end; gap: 14px; font-size: 12px; }
-  .room-header nav a[aria-current], .room-header nav svg, .room-profile span { display: none; }
+  .room-profile span { display: none; }
   .room-header .wordmark { font-size: 20px; gap: 5px; }
   .room-header .brand-mark { width: 29px; height: 29px; font-size: 17px; }
   .room-header .brand-ai { font-size: 9px; margin-top: 8px; }
