@@ -1,0 +1,69 @@
+.trip-page { padding-bottom: 64px; }
+.trip-banner, .trip-progress, .trip-pair, .trip-layout, .trip-results,
+.trip-choices, .trip-form, .bag-line, .trip-row { display: grid; gap: 16px; min-width: 0; }
+.trip-banner {
+  grid-template-columns: auto minmax(0,1fr) minmax(180px,26%);
+  border: 1px solid #8ad4dc50;
+  background: radial-gradient(ellipse at top right,#385873,transparent 72%), #101b2f;
+  border-radius: 18px;
+  align-items: center;
+  padding: clamp(18px,3vw,32px);
+}
+.trip-banner strong { font: 600 clamp(17px,2vw,26px)/1.4 var(--headline); overflow-wrap: anywhere; }
+.trip-banner svg, .trip-progress { color: var(--accent); }
+.trip-progress { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 15px; font-weight: 600; }
+.trip-progress progress { display: block; width: 100%; height: 10px; accent-color: var(--accent); }
+.trip-note { margin: 14px 0 26px; }
+.trip-page p, .bag-line small { font-size: 14px; color: #bdcade; }
+.trip-layout { grid-template-columns: minmax(0, .91fr) minmax(0, 1.09fr); align-items: start; gap: 24px; }
+.trip-pair { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.trip-form label { min-width: 0; }
+.trip-form select, .trip-form input { max-width: 100%; }
+.trip-form input[type=date] { min-height: 46px; appearance: none; }
+.trip-form .text-button { justify-self: start; }
+.trip-choices { gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; }
+.trip-choices > label { display: grid; grid-template-columns: 66px minmax(0,1fr); align-items: center; gap: 14px; }
+.trip-choices .piece-image, .trip-choices canvas { width: 66px; height: 66px; }
+.trip-choices select { margin-top: 4px; }
+.trip-row { gap: 6px; border-top: 1px solid var(--line); margin-top: 18px; padding-top: 18px; }
+.trip-row time { color: var(--accent); font: 600 13px/1.4 ui-monospace, monospace; }
+.trip-row h3, .bag-line span { overflow-wrap: anywhere; }
+.trip-pieces { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px,1fr)); gap: 8px; margin-top: 8px; }
+.trip-pieces > span { display: grid; justify-items: center; align-content: start; gap: 8px; text-align: center;
+  background: #ffffff08; border-radius: 12px; padding: 12px 6px; font-size: 12px; overflow-wrap: anywhere; }
+.trip-pieces .piece-image, .trip-pieces canvas { width: 66px; height: 74px; }
+.trip-results h2 { margin-bottom: 10px; }
+.trip-row .form-actions { margin: 0; }
+.bag-line { grid-template-columns: minmax(0,1fr) auto; align-items: center; border-bottom: 1px solid var(--line); padding: 12px 0; gap: 8px; }
+.bag-line label { flex-direction: row; align-items: center; gap: 12px; cursor: pointer; }
+.bag-line small { display: block; font-size: 12px; }
+.bag-line input[type=checkbox] { width: 20px; min-height: 20px; height: 20px; flex: none; }
+.bag-line:has(:checked) label { color: var(--accent); }
+.bag-count { display: flex; align-items: center; border-radius: 24px; background: #070e1e; }
+.bag-count span { min-width: 25px; text-align: center; font-variant-numeric: tabular-nums; }
+.bag-count button { width: 40px; height: 42px; color: var(--accent); font-size: 20px; }
+@media(max-width: 890px) {
+  .trip-layout { grid-template-columns: minmax(0,1fr); }
+  .trip-banner { grid-template-columns: auto 1fr; }
+  .trip-progress { grid-column: 1/-1; }
+}
+@media(max-width: 480px) {
+  .trip-page .stylist-intro h1 { font-size: 7.1vw; }
+  .trip-pair { grid-template-columns: minmax(0,1fr); }
+  .trip-pieces { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .trip-row { grid-template-columns: minmax(0,1fr); }
+}
+@media print {
+  body:has(.trip-page), .trip-page :is(.panel,.trip-banner,.trip-pieces > span,.bag-count) { background: white; color: black; }
+  .trip-page *, .trip-page .trip-row time { color: black !important; }
+  body:has(.trip-page) .room-header, .trip-page :is(a,button,.trip-form,.trip-note,.form-actions,progress,.piece-image,canvas) { display: none; }
+  .trip-page.shell { width: 100%; padding: 0; }
+  .trip-layout,.trip-results { display: block; }
+  .trip-row,.bag-line { break-inside: avoid; }
+  .trip-page .trip-pieces { display: flex; flex-wrap: wrap; }
+}
+.trip-jumps { display: none; }
+@media screen and (max-width: 890px) {
+  .trip-jumps { display: flex; justify-content: space-around; margin-bottom: 18px; background: var(--surface); border-radius: 12px; }
+  .trip-jumps a { padding: 13px 4px; font-size: 14px; font-weight: 600; color: var(--accent); }
+}

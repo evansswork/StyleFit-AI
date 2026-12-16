@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { PlanLink } from "../trips/plan-link";
 import { OutfitArt } from "@/components/outfit-art";
 import { styleNames, weatherNames } from "@/features/styling/engine";
 import { updateOutfit, type readLookbook } from "@/server/lookbook-actions";
@@ -43,6 +44,8 @@ export function LookCard({ accountId, look }: { accountId: string; look: Look })
     {look.items.length > 0 && <OutfitArt items={look.items} />}
     {look.missingCount > 0 && <p>{look.missingCount} item sudah tidak tersedia di lemari.</p>}
     <ul>{look.items.map(item => <li key={item.id}><span className="color-swatch" style={{backgroundColor:item.color}} />{item.name}</li>)}</ul>
+    {!look.missingCount && <PlanLink owner={accountId} items={look.items} style={look.style}
+      weather={look.weather} text="Pakai untuk perjalanan" />}
     <form onSubmit={submit} aria-label="Umpan balik outfit">
       <label>Status<select value={feedback} disabled={pending}
         onChange={event => {

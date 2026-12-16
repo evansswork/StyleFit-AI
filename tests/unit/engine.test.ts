@@ -1,3 +1,4 @@
+import { emptyTrip, packing, reviseTrip, type Activity } from "../../src/features/styling/packing";
 import { describe, expect, it } from "vitest";
 import { garmentColors, generateOutfits, type Item, type StylingRequest } from "../../src/features/styling/engine";
 import { changeDemoContext, demoHref, demoItems, parseDemoQuery, preset } from "../../src/features/demo/data";
@@ -115,5 +116,40 @@ describe("demo choices", () => {
     expect(result.error).toBeNull();
     expect(result.state.selected.shoes).toBe("sneakers-white");
     expect(result.state.selected.outer).toBe("cardigan-grey");
+  });
+});
+
+describe("packing from a wardrobe", () => {
+  const walk: Activity = { id: "a", date: "2027-03-05", label: "Walk", weather: "tropical",
+    style: "casual", ids: ["tee-blue", "jeans-indigo", "sneakers-white"] };
+  const lunch: Activity = { ...walk, id: "b", date: "2027-03-04", label: "Lunch", weather: "cool",
+    ids: [...walk.ids, "jacket-navy"] };
+  const trip = reviseTrip(reviseTrip(emptyTrip(null), walk), lunch);
+
+  it("counts repeated items once, retaining extra copies and chronological order", () => {
+    const { rows, list, total, packed } = packing({ ...trip,
+      bags: { "tee-blue": { quantity: 3, packed: true } } }, owned);
+    expect(rows.map(row => row.entry.id)).toEqual(["b", "a"]);
+    expect(rows.every(row => row.complete)).toBe(true);
+    expect(list).toHaveLength(4);
+    expect(list.find(line => line.item.id === "tee-blue")?.uses).toBe(2);
+    expect(total).toBe(6);
+    expect(packed).toBe(3);
+  });
+
+  it("flags missing, unavailable and incompatible clothes and excludes demos", () => {
+    expect(packing(trip, demoItems).total).toBe(0);
+    expect(packing(trip, owned.filter(item => item.slot !== "bottom")).rows.every(row => !row.complete)).toBe(true);
+    expect(packing(trip, owned.map(item => ({ ...item, available: false }))).total).toBe(0);
+    const changed = owned.map(item => item.slot === "outer" ? { ...item, weather: [] } : item);
+    expect(packing(trip, changed).rows.map(row => row.complete)).toEqual([false, true]);
+  });
+
+  it("retains two identically named garments and removes stale check marks on editing", () => {
+    const revised = reviseTrip({ ...trip, bags: { "jacket-navy": { quantity: 2, packed: true } } },
+      { ...walk, id: lunch.id, ids: ["tee-white", ...walk.ids.slice(1)] });
+    expect(packing(revised, owned.map(item => ({ ...item, name: "Sama" }))).total).toBe(4);
+    expect(revised.bags).toEqual({});
+    expect(reviseTrip(revised, "b").activities).toEqual([walk]);
   });
 });

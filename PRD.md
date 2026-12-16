@@ -102,3 +102,7 @@ Mesin menerima maksimal 40 item dengan identifier unik, kategori atasan/bawahan/
 Mesin menyaring atribut dan item terkunci, mengutamakan barang lemari, lalu mengurutkan sampai tiga kombinasi berbeda secara deterministik. Aturan warna awal hanya preferensi kesederhanaan warna; ini bukan skor kecocokan tubuh atau model yang telah dilatih. Alasan berasal dari aturan yang benar-benar diterapkan. Koreksi atau penghapusan membuat hasil lama tidak berlaku.
 
 Build awal tidak memiliki produk belanja; seluruh item manual adalah barang yang dinyatakan dimiliki pengguna, sehingga tambahan belanja Rp0. Aturan harga katalog dan harga tidak diketahui memiliki tes domain untuk integrasi berikutnya, tetapi tidak diklaim sebagai katalog yang sudah tersedia. Inspirasi K-drama hanya boleh berasal dari koleksi yang memiliki sumber; belum ada katalog drama pada build ini.
+
+## F12 · Rencana perjalanan di tab aktif
+
+Pengguna tamu dan akun dapat menyusun satu perjalanan per tab dari lemari aktif melalui /trips. Isi tujuan, tanggal dan kegiatan. Pilih gaya dan konteks cuaca manual. Rencana memakai maksimal 60 kegiatan dan hingga 20 unit per barang, termasuk cadangan. Item contoh, katalog dan item yang hilang tidak boleh dihitung sebagai milik pengguna. Satu ID yang digunakan berkali-kali tetap satu baris. Jumlah tambahan selalu keputusan pengguna. Perubahan jumlah membatalkan centang agar pengguna mengecek ulang. Rencana dapat dicetak dan hilang saat tab dimuat ulang. Prakiraan, data musiman otomatis dan sinkronisasi rencana antarperangkat belum tersedia.

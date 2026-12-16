@@ -4,6 +4,10 @@ Personal stylist yang menyusun kombinasi dari pakaian yang kamu punya. Rekomenda
 
 **Status:** Studio 3D, stylist tamu, dan pencarian inspirasi sudah tersedia. PostgreSQL and Mailpit enable local accounts, saved wardrobes, lookbooks, and the inspiration editor. Hosting publik dan pengiriman email sungguhan masih tahap berikutnya. Detail ada di [RELEASE_REVIEW.md](RELEASE_REVIEW.md).
 
+## Menyiapkan perjalanan
+
+Buka **Milikku** di studio untuk mengedit foto yang masih aktif. Dari **Stylist** atau **Lookbook**, pilih **Rencanakan perjalanan**. Di [/trips](http://127.0.0.1:3000/trips) pilih tanggal, kegiatan, gaya dan cuaca manual. Gunakan kembali outfit yang sama, centang isi tas dan cetak daftar sebelum memuat ulang tab. Foto dan rencana tetap sementara, termasuk untuk akun.
+
 ## Menjalankan
 
 Gunakan Node.js dari `.nvmrc` (24.14.0), lalu:

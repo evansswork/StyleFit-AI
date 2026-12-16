@@ -20,7 +20,10 @@ export default async function LookbookPage() {
   return <>
     <SiteHeader />
     <main id="main" className="shell stylist-page">
-      <PageTitle title="Lookbook" action={<Link href="/stylist" className="button secondary">Buat outfit</Link>}>
+      <PageTitle title="Lookbook" action={<div className="form-actions">
+        <Link href="/trips" className="button primary" prefetch={false}>Rencanakan perjalanan</Link>
+        <Link href="/stylist" className="button secondary">Buat outfit</Link>
+      </div>}>
         <p>Buka kembali kombinasi favoritmu dan catat mana yang kamu pakai.</p>
       </PageTitle>
       {failed ? <p className="error-message" role="alert">Lookbook belum bisa dimuat. Muat ulang untuk mencoba lagi.</p>

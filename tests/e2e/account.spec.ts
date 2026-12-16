@@ -86,6 +86,10 @@ test("an account keeps wardrobe, looks, and feedback private across visits", asy
   await expect(page.getByRole("combobox", { name: "Status", exact: true })).toHaveValue("worn");
   await expect(page.getByLabel("Catatan (opsional)")).toHaveValue("Nyaman dipakai");
 
+  await page.getByRole("link", { name: "Pakai untuk perjalanan" }).click();
+  await expect(page.getByText("Pilihan outfit sudah diterapkan.")).toBeVisible();
+  await expect(page.locator(".trip-choices")).toContainText("Kemeja akun pertama");
+  await page.getByRole("link", { name: "Lookbook saya" }).click();
   const other = await browser.newContext();
   try {
     const second = await other.newPage();

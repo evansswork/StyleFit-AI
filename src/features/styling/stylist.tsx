@@ -1,5 +1,6 @@
 "use client";
 
+import { PlanLink } from "@/app/trips/plan-link";
 import { Collection, PageTitle } from "@/components/collection";
 import { ArrowUpRightIcon, CheckCircleIcon, PlusCircleIcon, CubeIcon, MagicWandIcon } from "@phosphor-icons/react";
 import Link from "next/link";
@@ -34,7 +35,7 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
 }) {
   const photos = usePhotos();
   const [isDemo, setIsDemo] = useState(startWithDemo);
-  const { items: guestItems, setItems: setGuestItems, studioDraft, setStudioDraft, setBody, setMannequin } = useGuestWardrobe();
+  const { items: guestItems, setItems: setGuestItems, studioDraft, setStudioDraft, setTrip, setBody, setMannequin } = useGuestWardrobe();
   const [savedItems, setSavedItems] = useState(account?.items ?? []);
   const [pending, setPending] = useState(false);
   const router = useRouter();
@@ -105,6 +106,7 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
       setBody(sampleBody);
       setMannequin(true);
       setStudioDraft(null);
+      setTrip(null);
       invalidate();
       router.refresh();
     } catch {
@@ -372,6 +374,8 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
             </figure>}
           </div>
           {!isDemo && preview.length > 0 && missingSlot && <p className="stage-hint">Bagian kosong memakai pakaian dasar. Tambahkan {slotNames[missingSlot].toLowerCase()} untuk melengkapi outfit.</p>}
+          {!isDemo && <PlanLink owner={account?.id ?? null} items={preview} style={style} weather={weather}
+            text="Rencanakan perjalanan" />}
           {isDemo && <FootwearSizeGuide />}
           {!preview.length && <p className="stage-hint">Tambahkan satu pakaian untuk melihatnya di manekin.</p>}
           {isDemo && !outfits.length && <p className="stage-hint">Buat kombinasi untuk melihat alternatif dengan item terkunci.</p>}

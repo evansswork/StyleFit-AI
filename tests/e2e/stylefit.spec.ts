@@ -776,3 +776,47 @@ test("saved photo can be corrected, canceled and reopened without creating or eq
   await expect(edit).toHaveCount(0);
   await expect(button("Pakai Kaus dari foto")).toBeVisible();
 });
+
+test("travel plan reuses clothes, updates quantities and survives internal navigation only", async ({ page }) => {
+  await page.goto("/stylist");
+  const form = page.getByRole("form", { name: "Form pakaian" });
+  const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  for (const name of ["Kaus biru", "Jeans tua", "Sepatu putih"]) {
+    await form.getByLabel("Nama pakaian", { exact: true }).fill(name);
+    await click("Tambahkan pakaian");
+  }
+  await page.getByRole("link", { name: "Rencanakan perjalanan" }).click();
+  await page.getByLabel("Tujuan perjalanan").fill("Bandung");
+  await page.getByLabel("Cuaca manual").selectOption("cool");
+  await expect(page.getByText(/Belum ada outer/)).toBeVisible();
+  await page.getByLabel("Cuaca manual").selectOption("tropical");
+  for (const [name, date] of [["Jalan sore", "2027-05-05"], ["Museum", "2027-05-04"]]) {
+    await page.getByLabel("Nama kegiatan").fill(name);
+    await page.getByLabel("Tanggal kegiatan").fill(date);
+    await click("Masukkan ke jadwal");
+  }
+  await expect(page.locator(".trip-row").first()).toContainText("Museum");
+  await expect(page.locator(".trip-banner")).toContainText("2 kegiatan · 3 item unik · 3 barang bawaan");
+  await page.getByLabel("Sudah dikemas Kaus biru").check();
+  await click("Tambah jumlah Kaus biru");
+  await expect(page.getByLabel("Sudah dikemas Kaus biru")).not.toBeChecked();
+  await expect(page.locator(".trip-banner")).toContainText("4 barang bawaan");
+  await click("Edit kegiatan Museum");
+  await page.getByLabel("Nama kegiatan").fill("Galeri");
+  await click("Simpan kegiatan");
+  for (const box of await page.locator(".bag-line input").all()) await box.check();
+  await expect(page.getByText("Semua sudah dikemas")).toBeVisible();
+  expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: "test-results/packing-" + test.info().project.name + ".png", fullPage: true });
+  await page.getByRole("link", { name: "Atur lemari" }).click();
+  await page.getByRole("link", { name: "Rencanakan perjalanan" }).click();
+  await expect(page.getByText("Semua sudah dikemas")).toBeVisible();
+  await click("Coba lagi outfit Galeri");
+  await expect(page.locator(".trip-form canvas[aria-label*='3D']")).toBeVisible({ timeout: 15000 });
+  await click("Tutup pratinjau");
+  await click("Hapus kegiatan Galeri");
+  await expect(page.locator(".trip-row")).toHaveCount(1);
+  await page.reload();
+  await expect(page.getByLabel("Tujuan perjalanan")).toHaveValue("");
+  await expect(page.locator(".bag-line")).toHaveCount(0);
+});

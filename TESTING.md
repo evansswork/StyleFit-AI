@@ -208,3 +208,10 @@ Cakupan aktif adalah F00 penuh, serta bagian guest/manual F01/F03/F06/F07/F14. U
 ## U28 · Koreksi setelah menyimpan
 
 Di Milikku, lepas kaus lalu buka Edit. Ubah tinggi kerah, urungkan, ulangi dan batalkan. Saat dibuka kembali, periksa bahwa nilai sebelumnya utuh. Simpan perubahan dan periksa jumlah item serta status dipakai tetap sama. Periksa Detail celana untuk jeans, lalu coba hapus foto pada pakaian yang dilepas.
+
+## U16 dan U17 · Perjalanan
+
+1. Buka Rencanakan perjalanan dari stylist sebagai tamu. Gunakan tiga item milik sendiri. Coba Sejuk tanpa outer lalu perbaiki konteks. Periksa label manual pada tanggal jauh ke depan.
+2. Buat dua kegiatan dengan urutan tanggal terbalik. Pakai tiga item yang sama. Pastikan urutan benar, tiga item unik, lalu tambah satu cadangan dan periksa total empat. Ubah jumlah setelah mencentang dan periksa centang dilepas.
+3. Edit kegiatan, pakai ulang outfit untuk kegiatan berbeda, uji pratinjau 3D lalu cetak. Kembali dari stylist dan periksa centang. Hapus item dari lemari dan periksa peringatan di jadwal. Muat ulang untuk memeriksa penghapusan rencana.
+4. Sebagai pengguna akun, bawa outfit dari Lookbook. Pastikan setiap ID masih tersedia dan cocok. Informasi musiman otomatis U17 belum tersedia.

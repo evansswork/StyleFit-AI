@@ -34,12 +34,12 @@ export function BodyControls() {
   const [reset, setReset] = useState(0);
   return <section className="body-controls" aria-label="Pengaturan tubuh">
     <div className="rail-title"><h2>Ukuran tubuh</h2>
-      <button className="icon-action" aria-label="Reset ukuran tubuh" title="Reset ukuran tubuh"
+      <button type="button" className="icon-action" aria-label="Reset ukuran tubuh" title="Reset ukuran tubuh"
         onClick={() => { setBody(sampleBody); setReset(reset + 1); }}><ArrowCounterClockwiseIcon size={19} /></button>
     </div>
     <div className="switcher" role="group" aria-label="Tampilan tubuh">
-      <button aria-pressed={mannequin} onClick={() => setMannequin(true)}><PersonIcon />Manekin</button>
-      <button aria-pressed={!mannequin} onClick={() => setMannequin(false)}><UserIcon />Model</button>
+      <button type="button" aria-pressed={mannequin} onClick={() => setMannequin(true)}><PersonIcon />Manekin</button>
+      <button type="button" aria-pressed={!mannequin} onClick={() => setMannequin(false)}><UserIcon />Model</button>
     </div>
     <div key={reset}>
       <Measure field="height" />

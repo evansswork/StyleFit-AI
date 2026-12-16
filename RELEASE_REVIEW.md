@@ -158,3 +158,9 @@ Lint, pemeriksaan tipe, build, 42 tes unit, 10 pemeriksaan anggaran, 57 tes tamu
 U27 diperiksa di Chromium desktop dan WebKit dengan viewport ponsel. Kaus putih 172 cm / 65 kg menutup pangkal leher pada sudut 352° di desktop. Pemeriksaan tambahan mencakup berat 35 dan 150 kg, tampak samping dan belakang, serta peralihan model. Fixture sintetis kemeja menghasilkan lima kandidat kancing. Akurasi pada koleksi pengguna dan perangkat fisik belum diuji.
 
 Lint, typecheck, build, 45 tes unit, 10 pemeriksaan anggaran, 60 tes tamu, dan 4 tes akun lulus lokal. Penerimaan pemilik masih menunggu.
+
+## 16 Desember 2026 · Edit ulang dan perjalanan
+
+U28 diperiksa pada browser desktop serta viewport ponsel. Riwayat edit, pembatalan, pembukaan kembali, jumlah item dan status pemakaian tercakup. U16 diuji menggunakan dua kegiatan, satu lemari dan penambahan cadangan. Pengalihan dari lookbook akun, pratinjau 3D, cetak PDF di Chromium dan layout WebKit pada 390 px diperiksa. Cuaca masih manual. U17 belum lengkap.
+
+Lint, typecheck, build, 50 tes unit, 10 pemeriksaan anggaran, 66 tes tamu dan 4 tes akun lulus lokal. Satu percobaan tes akun desktop melewati waktu tunggu saat menambah item. Pengulangan seluruh suite akun berhasil tanpa perubahan kode. Belum diuji pada perangkat fisik atau oleh pemilik.

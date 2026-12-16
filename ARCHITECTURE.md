@@ -188,3 +188,7 @@ Saat menyiapkan GLB, studio membatasi volume bawah potret serta memberi ruang pa
 Detektor lokal mencari 3–8 lingkaran kecil kontras yang sejajar di tengah foto. Untuk kemeja tanpa jaket, koordinat foto depan beserta koreksi motif dipetakan kembali ke segitiga permukaan dengan interpolasi barisentris. Satu InstancedMesh memuat semua kancing yang masih di dalam panel. Foto, hasil deteksi, dan koreksi tetap dalam memori tab. Tidak ada klasifikasi bahan atau verifikasi kancing asli.
 
 Editor memakai ID pratinjau terpisah dan mengubah foto pada ID item asli hanya ketika perubahan disimpan. Riwayat memuat maksimal 20 langkah dengan kanvas yang sama. Mengganti atau melepas sumber gambar mengosongkan riwayat. Pembatalan mempertahankan versi tersimpan sampai foto dihapus atau tab dimuat ulang.
+
+## Rencana dan daftar bawaan
+
+Halaman /trips menggunakan lemari terotorisasi dari readAccountWardrobe atau konteks tamu. Kegagalan membaca akun menghasilkan status gagal. Trip berada di memori provider tab dengan pemilik akun atau null untuk tamu. Hanya ID, konteks, tujuan, tanggal, jumlah serta status dicatat. Navigasi dari lookbook dan stylist tidak menaruh item pada URL. Logout membersihkan rencana. resolveActivity memeriksa keberadaan dan kecocokan setiap kategori. packing menghitung berdasarkan ID serta menahan status selesai jika ada kegiatan yang belum lengkap. Tidak ada permintaan cuaca eksternal.

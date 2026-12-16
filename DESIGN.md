@@ -89,3 +89,7 @@ Panel **Panduan ukuran sepatu** tampil di bawah preview demo dan bekerja di mode
 
 **Layering musim dingin** menampilkan tiga pilihan kumulatif di atas avatar. **Dasar** melihat kemeja, **Tengah** menambahkan rompi, dan **Luar** menambahkan jaket. Detail lapisan mendekatkan kamera ke badan atas tanpa menggeser sudut rotasi. Jika WebGL gagal, tampilkan daftar tiga lapisan dan pertahankan ilustrasi outfit sebelumnya.
 - Kartu pakaian berfoto di Milikku menyediakan aksi Edit dan Hapus foto, terpisah dari Pakai dan Lepas. Kamera detail mengikuti kategori yang diedit.
+
+## Perjalanan
+
+Halaman /trips menampilkan tujuan, jumlah item unik, total bawaan dan progres packing. Di desktop, form kegiatan berada di kiri dan jadwal serta daftar packing di kanan. Di HP tersedia tautan lompat ke tiga bagian tersebut. Foto hanya muncul jika masih ada di tab. Tampilan cetak memakai teks dan status barang tanpa kontrol edit atau foto.

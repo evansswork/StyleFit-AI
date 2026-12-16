@@ -1,6 +1,6 @@
 # StyleFit AI Roadmap
 
-Status 15 Desember 2026. The interactive guest build, local accounts, saved wardrobe, lookbook, and curated drama title search run end to end. See RELEASE_REVIEW.md for verification.
+Status 16 Desember 2026. The interactive guest build, local accounts, saved wardrobe, lookbook, and curated drama title search run end to end. See RELEASE_REVIEW.md for verification.
 
 Baseline versi 1.3 memakai mesin rekomendasi sendiri tanpa model/API, mengikuti COSTS.md. Pemeriksaan konfigurasi Rp0 sudah tersedia di `scripts/check-zero-budget.mjs`; pemeriksaan konfigurasi saja tidak membuktikan aplikasi bekerja. Tidak ada paket hosting yang dipilih atau kewajiban menggunakan Vercel.
 
@@ -21,7 +21,7 @@ T00-T02 telah diimplementasikan dan diverifikasi secara teknis. Bukti aktual: RE
 - [x] T12 Implementasikan rekomendasi berbasis atribut serta aturan F06-F07, biaya tambahan, item terkunci, dan penjelasan batas.
 - [ ] T13 Simpan/buka ulang outfit, lookbook, serta umpan balik. Tambahkan admin atribut/katalog dasar.
 
-Local account, editable name and preferences, wardrobe CRUD, explicit draft import, password recovery, and the rules engine are verified. Photo uploads are outside the active manual wardrobe scope. T13 outfit saving, feedback, and inspiration administration are verified. Product catalog and attribute administration remain open.
+Local account, editable name and preferences, wardrobe CRUD, explicit draft import, password recovery, and the rules engine are verified. Clothing photos and visual corrections stay in the active tab. T13 outfit saving, feedback, and inspiration administration are verified. Product catalog and attribute administration remain open.
 
 Selesai tahap: alur lemari sampai outfit tersimpan bekerja; aturan domain punya tes; skenario pengguna terkait, akses antar akun, dan role admin U22/P16 diperiksa.
 
@@ -52,8 +52,8 @@ Selesai tahap: U11, U13, U14, U19 serta kriteria terkait lulus; data yang dihapu
 
 ## Tahap 5 Perjalanan dan video
 
-- [ ] T50 Bangun perjalanan, rencana kegiatan, konteks cuaca manual atau MET Norway dengan cache dan atribusi, serta informasi musiman ketika prakiraan belum tersedia.
-- [ ] T51 Bangun outfit per kegiatan dan packing barang unik dengan jumlah, pengulangan, serta status dikemas.
+- [ ] T50 Bangun perjalanan, rencana kegiatan, konteks cuaca manual atau MET Norway dengan cache dan atribusi, serta informasi musiman ketika prakiraan belum tersedia. Jadwal dan cuaca manual tersedia di /trips. Informasi musiman dan prakiraan otomatis masih terbuka.
+- [x] T51 Outfit per kegiatan, pakai ulang, jumlah cadangan, status dikemas, serta cetak tersedia di tab aktif. Penerimaan pengguna belum diuji.
 - [ ] T52 Tambahkan batas video, ekstraksi/pilihan frame, dan gunakan kembali alur analisis screenshot.
 
 Selesai tahap: U15-U17 serta kriteria terkait lulus; hitungan packing, pilihan frame, dan konteks cuaca benar pada data uji.
