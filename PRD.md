@@ -55,6 +55,7 @@ Beranda membuka galeri pakaian. Dari sana pengunjung bisa masuk ke ruang pas 3D 
 ## F03 dan F08 · Foto di permukaan manekin
 
 - Foto depan memulai pratinjau tanpa menambah item. Pengguna bisa membatalkan, mengganti foto, memilih potongan kaus, kemeja, jaket, celana atau jeans, serta mengoreksi lebar, panjang, posisi dan skala motif. Sisi belakang memakai warna dasar sampai pengguna menambahkan foto belakang. Pengaturan motif kedua sisi independen.
+- Detail kerah mempertahankan sudut pandang. Koreksi warna dan tinggi kerah berlaku pada kaus tanpa jaket. Pada kemeja, pengguna dapat menonaktifkan hasil deteksi kancing yang tidak sesuai.
 - Ikuti foto menyesuaikan siluet dari kontur tampak depan. Pengguna bisa membandingkannya dengan bentuk awal sambil mempertahankan motif dan sudut kamera. Preset bahan memberi perkiraan jatuh kain statis. Kelenturan dipilih pengguna dan tidak diukur dari piksel.
 - Item baru masuk ke lemari milik pengguna saat disimpan. Pemasangan foto pada item lama dengan kategori sama hanya mengubah tampilannya di tab ini. Kategori yang terkunci tetap terlindungi. Foto dapat dilepas secara terpisah dari item.
 - Foto pakaian hanya diproses di memori browser. Atribut item akun tersimpan tanpa foto, parameter tubuh atau koreksi visual. Pengguna melihat penjelasan ini sebelum menyimpan. Muat ulang menghapus tekstur. Hasil merupakan perkiraan pada model serupa. Pembuatan pola jahit 3D khusus, validasi ukuran dan F09 pada foto tubuh tetap di luar tahap ini.

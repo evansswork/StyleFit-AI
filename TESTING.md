@@ -198,3 +198,9 @@ Cakupan aktif adalah F00 penuh, serta bagian guest/manual F01/F03/F06/F07/F14. U
 - Foto dua kaus dengan motif serupa tetapi lebar bawah berbeda. Periksa siluet pada **Ikuti foto**, lalu bandingkan dengan **Model dasar** dari sudut yang sama.
 - Ubah lebar lengan, bahu, panjang dan pinggang. Ganti antara **Lentur**, **Sedang** dan **Kaku** serta coba intensitas lipatan minimum dan maksimum. Periksa posisi motif, tangan dan ujung baju dari depan, samping serta belakang.
 - Pada celana, coba lebar ujung kaki dan periksa apakah pinggang tetap di tempat. Reset, simpan, lepas lalu kenakan kembali. Periksa juga hasil pada tab dengan WebGL dimatikan. Kontrol 3D hanya bisa dinilai saat manekin aktif.
+
+## U27 · Pangkal leher dan kancing
+
+- Pilih Casual, Tropis, Kaus putih, tinggi 172 cm, berat 65 kg. Putar ke 352°. Periksa bagian tengah dada dalam **Detail kerah**. Pangkal leher harus tertutup. Ulangi pada 35 dan 150 kg, tampak belakang, model berwajah, lalu Sejuk.
+- Unggah foto kaus, ubah tinggi serta warna kerah. Bandingkan model dasar, kembali ke hasil foto, periksa sudut kamera lalu reset. Coba juga melalui keyboard.
+- Coba foto kemeja dengan deretan kancing kontras. Periksa letak kancing saat mengganti kelonggaran dan skala motif. Matikan kancing 3D bila salah deteksi. Ganti ke kemeja polos dan pastikan kancing tambahan hilang.

@@ -180,3 +180,9 @@ The root client provider holds measurements and the personal handoff in memory. 
 `drape` menghitung perpindahan vertex secara statis dari koordinat awal. Kerah dan ban pinggang ditahan, sementara kelonggaran, bentuk ujung, panjang, gelombang lipatan dan turunnya kain bervariasi menurut area. Preset bahan mengatur jumlah dan amplitudo lipatan, penurunan dan kekasaran permukaan. Pelebaran horizontal dibatasi agar tidak terlalu dekat dengan tangan. Belum ada solver tumbukan atau pola jahit baru. Posisi berubah bersama proporsi tubuh, normal dihitung kembali pada mesh yang disesuaikan dan atribut normal sumber dipulihkan saat efek dinonaktifkan. Rotasi kamera dan koreksi motif memakai kembali hasil geometri yang sama. Panel atasan bagian dalam yang tertutup jaket tetap menggunakan bentuk khusus layering studio.
 
 Pilihan visual mengikuti masa hidup foto dalam memori tab. Tidak ada perubahan skema, unggahan media atau layanan inferensi.
+
+## Sambungan leher dan detail kemeja
+
+Saat menyiapkan GLB, studio membatasi volume bawah potret serta memberi ruang pada panel dada kaus. Kerah berupa cincin berprofil yang ikut tampil saat kaus dikenakan. Ketinggian awal berasal dari lebar kontur di atas bahu bila bentuknya cukup jelas. Kamera detail memakai tinggi badan saat ini. Model berlapis memakai kerah dasar agar tidak menembus jaket.
+
+Detektor lokal mencari 3–8 lingkaran kecil kontras yang sejajar di tengah foto. Untuk kemeja tanpa jaket, koordinat foto depan beserta koreksi motif dipetakan kembali ke segitiga permukaan dengan interpolasi barisentris. Satu InstancedMesh memuat semua kancing yang masih di dalam panel. Foto, hasil deteksi, dan koreksi tetap dalam memori tab. Tidak ada klasifikasi bahan atau verifikasi kancing asli.

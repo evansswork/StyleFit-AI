@@ -59,3 +59,5 @@
 .drape-compare { margin-bottom: 14px; }
 .drape-compare button { min-height: 44px; }
 .fit-range:has(:disabled), .drape-preset:disabled { opacity: .58; }
+.photo-editor label.collar-color { display: flex; justify-content: space-between; align-items: center; }
+.collar-color input[type=color] { width: 58px; height: 38px; padding: 3px; cursor: pointer; }

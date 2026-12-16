@@ -1,3 +1,5 @@
+import { placket } from "./buttons";
+import { chestEase, neckband, tuckNeck } from "./collar";
 import { drape } from "./drape";
 import { Float32BufferAttribute, LatheGeometry, Mesh, MeshStandardMaterial, Vector2, type Group } from "three";
 import type { PhotoFit } from "../photo/analyze";
@@ -7,8 +9,8 @@ import { shapeInfluence } from "./measurements";
 // Each section describes height, half-width, front and back in millimetres.
 function bust(material: MeshStandardMaterial) {
   const rings = [
-    [1418, 0, 42, 42], [1420, 92, 126, -48], [1455, 78, 126, -40],
-    [1490, 59, 103, -29], [1525, 53, 95, -23], [1542, 52, 96, -22],
+    [1418, 0, 42, 42], [1420, 79, 99, -48], [1455, 70, 92, -40],
+    [1490, 57, 87, -29], [1525, 53, 95, -23], [1542, 52, 96, -22],
     [1548, 52, 112, -22], [1554, 54, 135, -22], [1565, 58, 145, -23],
     [1586, 65, 149, -27], [1615, 73, 149, -39], [1645, 79, 147, -53],
     [1676, 81, 140, -60], [1702, 79, 135, -60], [1725, 72, 127, -54],
@@ -53,7 +55,19 @@ export function prepareMannequin(subject: Group) {
       }
     }
     if (/^(Skin|Arms)/.test(part.name)) skins.push({ mesh, original: mesh.material });
-    if (/^(Portrait|Shoes|Trainers)/.test(part.name)) continue;
+    if (part.name === "Portrait") {
+      const points = mesh.geometry.getAttribute("position");
+      const { scale, position } = mesh;
+      for (let i = 0; i < points.count; i++) {
+        const y = points.getY(i) * scale.y + position.y;
+        if (y >= 1.544) continue;
+        const [x, z] = tuckNeck(points.getX(i) * scale.x + position.x, y, points.getZ(i) * scale.z + position.z);
+        points.setX(i, (x - position.x) / scale.x);
+        points.setZ(i, (z - position.z) / scale.z);
+      }
+      continue;
+    }
+    if (/^(Shoes|Trainers)/.test(part.name)) continue;
     const source = mesh.geometry.getAttribute("position");
     const base = new Float32Array(source.count * 3);
     const delta = new Float32Array(base.length);
@@ -61,10 +75,13 @@ export function prepareMannequin(subject: Group) {
     const { scale, position } = mesh;
     for (let i = 0; i < source.count; i++) {
       const x = source.getX(i), y = source.getY(i), z = source.getZ(i);
-      const influence = shapeInfluence(y * scale.y + position.y);
+      const height = y * scale.y + position.y;
+      const depth = z * scale.z + position.z;
+      const influence = shapeInfluence(height);
+      const offset = part.name.startsWith("Tee") ? chestEase(x * scale.x + position.x, height, depth) : 0;
       base[i * 3] = x;
       base[i * 3 + 1] = y;
-      base[i * 3 + 2] = z;
+      base[i * 3 + 2] = z + offset / scale.z;
       delta[i * 3] = (x + position.x / scale.x) * influence;
       delta[i * 3 + 2] = (z + position.z / scale.z) * influence * 1.2;
     }
@@ -109,17 +126,27 @@ export function prepareMannequin(subject: Group) {
   }
   const head = bust(porcelain);
   const portrait = subject.getObjectByName("Portrait")!;
-  subject.add(head);
+  const tee = subject.getObjectByName("Tee")!.getObjectByProperty("isMesh", true) as Mesh;
+  const inner = subject.getObjectByName("TeeUnder")!.getObjectByProperty("isMesh", true) as Mesh;
+  const collar = neckband();
+  const shirt = subject.getObjectByName("Shirt")!.getObjectByProperty("isMesh", true) as Mesh;
+  const trim = placket(shirt);
+  subject.add(head, collar.band, trim.buttons);
   return {
     apply(mannequin: boolean, fullness: number, fits: Map<string, PhotoFit>) {
       portrait.visible = !mannequin;
       head.visible = mannequin;
+      const fit = fits.get("Tee");
+      collar.update(inner.visible ? inner : tee, (fit?.collar ?? 0) * .25, fit?.collarColor);
       for (const { mesh, original } of skins) mesh.material = mannequin ? porcelain : original;
       for (const deform of deformers) deform(fullness, fits);
+      trim.update(fits.get("Shirt"), fullness);
     },
     dispose() {
       for (const { mesh, original } of skins) mesh.material = original;
-      subject.remove(head);
+      subject.remove(head, collar.band, trim.buttons);
+      trim.dispose();
+      collar.dispose();
       head.geometry.dispose();
       porcelain.dispose();
     },

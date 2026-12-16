@@ -12,7 +12,7 @@
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "check:budget": "node scripts/check-zero-budget.mjs",
     "test": "node --test scripts/check-zero-budget.test.mjs && vitest run",
     "test:e2e": "playwright test",

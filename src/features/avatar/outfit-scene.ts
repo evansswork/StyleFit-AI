@@ -22,12 +22,13 @@ export type AvatarView = {
   height: number;
   width: number;
   showOuter: boolean;
-  framing: "outfit" | "face" | "trousers" | "shoes" | "layers";
+  framing: "outfit" | "face" | "trousers" | "shoes" | "layers" | "collar";
   winter?: WinterLayer;
 };
 
 const frames = {
   outfit: [0.90, 0.98, 0.41],
+  collar: [1.479, .205, .252],
   face: [1.62, 0.211, 0.16],
   trousers: [0.58, 0.61, 0.30],
   shoes: [0.135, 0.235, 0.24],
@@ -120,8 +121,9 @@ export async function mountOutfitScene(canvas: HTMLCanvasElement, onError: () =>
     const [center, height, width] = frames[view.framing];
     // Keep the floor fixed and leave headroom for the tallest supported template.
     const studioHeight = Math.max(1.04, 0.47 / aspect, 0.98 * stature);
-    const targetY = view.studio ? studioHeight * 0.93 : center * subject.scale.y;
-    const halfHeight = view.studio ? studioHeight
+    const fullStudio = view.studio && view.framing === "outfit";
+    const targetY = fullStudio ? studioHeight * 0.93 : center * subject.scale.y;
+    const halfHeight = fullStudio ? studioHeight
       : Math.max(height * (view.framing === "outfit" ? Math.max(1, stature) : 1), width / aspect);
     camera.left = -halfHeight * aspect;
     camera.right = halfHeight * aspect;

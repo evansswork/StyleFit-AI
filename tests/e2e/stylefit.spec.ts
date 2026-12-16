@@ -718,3 +718,28 @@ test("photo drape changes silhouette in 3D and survives a comparison and save", 
   await expect(control("Lepas Kaus dari foto")).toBeVisible();
   await expect.poll(() => printPixels(page)).toBeGreaterThan(80);
 });
+
+test("close-up keeps the viewing angle and shows the uploaded tee binding", async ({ page }) => {
+  await page.goto("/studio");
+  await page.locator('input[type="file"]').setInputFiles(await shirtFile(page));
+  await expect(page.locator(".stage-ruler")).toBeVisible({ timeout: 15000 });
+  const stage = page.locator(".stage-viewport canvas");
+  await page.getByRole("button", { name: "Detail kerah" }).press("Enter");
+  await expect(page.locator(".stage-ruler")).toBeHidden();
+  const collar = page.getByLabel("Tinggi kerah");
+  await collar.press("End");
+  await page.getByLabel("Warna kerah").fill("#00ff00");
+  await expect.poll(() => printPixels(page, true)).toBeGreaterThan(30);
+  await page.getByRole("button", { name: "Model dasar" }).click();
+  await expect(collar).toBeDisabled();
+  await expect.poll(() => printPixels(page, true)).toBe(0);
+  await page.getByRole("button", { name: "Ikuti foto" }).click();
+  await expect(collar).toHaveValue("100");
+  await stage.press("ArrowRight");
+  await page.getByRole("button", { name: "Seluruh tubuh" }).click();
+  await expect(page.getByText("15°", { exact: true })).toBeVisible();
+  await expect(page.locator(".stage-ruler")).toBeVisible();
+  await page.getByLabel("Potongan 3D").selectOption("Shirt");
+  await expect(collar).toHaveCount(0);
+  await expect(page.getByText(/Kancing belum terdeteksi/)).toBeVisible();
+});

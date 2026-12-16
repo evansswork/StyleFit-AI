@@ -334,3 +334,24 @@
 
 .fitting-room:has(.room-stage[data-expanded=true]) :is(.room-header, .room-settings, .room-closet, .room-next, .mobile-tools, .photo-editor) { visibility: hidden; }
 .room-header nav a { min-height: 44px; }
+.collar-view {
+  position: absolute;
+  top: 18px;
+  right: 70px;
+  z-index: 2;
+  padding: 0 12px;
+  height: 40px;
+  font-size: 13px;
+  color: white;
+  background: #101522d9;
+  border: 1px solid #ffffff38;
+  border-radius: 8px;
+}
+.collar-view:hover, .collar-view[aria-pressed=true] { color: #9ee7dd; border-color: currentColor; }
+.room-stage { container-type: inline-size; }
+@container (max-width: 550px) {
+  .drag-hint { display: none; }
+}
+@media (max-width: 700px) {
+  .collar-view { top: 10px; right: 56px; height: 36px; font-size: 12px; }
+}

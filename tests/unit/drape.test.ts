@@ -1,3 +1,5 @@
+import { chestEase, tuckNeck } from "../../src/features/avatar/collar";
+import { findButtons } from "../../src/features/photo/buttons";
 import { describe, expect, it } from "vitest";
 import { defaultFit, type ClothImage, type PhotoFit } from "../../src/features/photo/analyze";
 import { measureContour } from "../../src/features/photo/contour";
@@ -49,5 +51,45 @@ describe("photo-contour drape", () => {
     const fit = shape(false), long = { ...fit, cuff: 135, sleeve: 120 };
     expect(displacement(long, .24, 1.24, .065)[1]).toBeLessThan(displacement(fit, .24, 1.24, .065)[1]);
     expect(displacement(long, .08, .93, .13)).toEqual(displacement(fit, .08, .93, .13));
+  });
+});
+
+describe("collar coverage and shirt details", () => {
+  it("keeps the lower portrait inside the fabric without moving the chin", () => {
+    const [x, z] = tuckNeck(-.017, 1.455, .134);
+    expect(z).toBeLessThan(.102 + chestEase(x, 1.455, .102));
+    expect(tuckNeck(-.017, 1.549, .148)[1]).toBeCloseTo(.148);
+    expect(chestEase(.175, 1.48, .124)).toBe(0);
+    expect(chestEase(0, 1.49, -.055)).toBe(0);
+  });
+
+  it("picks up a centered neck stand and ignores a single narrow row", () => {
+    function measure(stand: number) {
+      const pixels = new Uint8ClampedArray(100 * 100 * 4);
+      for (let y = 0; y < 100; y++) {
+        const half = y < stand ? 12 : 40;
+        pixels.fill(255, (y * 100 + 50 - half) * 4, (y * 100 + 50 + half) * 4);
+      }
+      return measureContour(pixels, 100, { top: 0, left: 0, width: 100, height: 100, segmented: true });
+    }
+    expect(measure(10)?.collar).toBe(80);
+    expect(measure(1)?.collar).toBe(0);
+  });
+
+  it("recognizes contrasting buttons but rejects single logos and uncertain backgrounds", () => {
+    const pixels = new Uint8ClampedArray(300 * 500 * 4).fill(255);
+    const box = { top: 0, left: 0, width: 300, height: 500, segmented: true };
+    for (const y of [150, 220, 290, 360]) {
+      for (let i = -6; i <= 6; i++) for (let j = -6; j <= 6; j++) {
+        if (i * i + j * j > 36) continue;
+        const p = ((y + i) * 300 + 150 + j) * 4;
+        pixels.fill(32, p, p + 3);
+      }
+      if (y === 150) expect(findButtons(pixels, 300, box)).toHaveLength(0);
+    }
+    const buttons = findButtons(pixels, 300, box);
+    expect(buttons).toHaveLength(4);
+    expect(buttons[0].color).toBe("#202020");
+    expect(findButtons(pixels, 300, { ...box, segmented: false })).toHaveLength(0);
   });
 });

@@ -1,3 +1,4 @@
+import { findButtons, type Fastener } from "./buttons";
 import { measureContour, type Contour } from "./contour";
 import type { Fabric } from "../avatar/drape";
 
@@ -8,14 +9,14 @@ export type Cut = keyof typeof cuts;
 export const slotFor = (cut: Cut) => cut === "Outer" ? "outer" : cut === "Denim" || cut === "Chinos" ? "bottom" : "top";
 export const fileTypes = "image/png,image/jpeg,image/webp";
 export type ClothImage = {
-  canvas: HTMLCanvasElement; contour?: Contour; color: string; torso: number; cut: Cut; segmented: boolean;
+  canvas: HTMLCanvasElement; buttons?: Fastener[]; contour?: Contour; color: string; torso: number; cut: Cut; segmented: boolean;
 };
 export type Crop = { x: number; y: number; scale: number };
 export const naturalCrop = () => ({ x: 0, y: 0, scale: 100 });
 export type PhotoFit = {
   id: string; front: ClothImage; back?: ClothImage; cut: Cut;
   side: "front" | "back";
-  plain?: boolean; fabric: Fabric; folds: number; shoulder: number; waist: number; flare: number; sleeve: number; cuff: number; curve: number;
+  plain?: boolean; buttons: boolean; collar: number; collarColor: string; fabric: Fabric; folds: number; shoulder: number; waist: number; flare: number; sleeve: number; cuff: number; curve: number;
   frontCrop: Crop; backCrop: Crop; length: number; width: number;
 };
 
@@ -27,7 +28,8 @@ export function defaultFit(front: ClothImage, cut = front.cut): PhotoFit {
   const ratio = aspect / (bottom ? 2.35 : 1.3);
   return {
     id: crypto.randomUUID(), front, cut, side: "front", frontCrop: naturalCrop(), backCrop: naturalCrop(),
-    fabric: cut === "Outer" || cut === "Denim" ? "firm" : "regular", folds: 100,
+    fabric: cut === "Outer" || cut === "Denim" ? "firm" : "regular", folds: 100, buttons: !!front.buttons?.length,
+    collar: cut === "Tee" ? contour?.collar ?? 0 : 0, collarColor: front.color,
     shoulder: bounded(100 + ((contour?.shoulder ?? 1.35) - 1.35) * 22, 100, 109),
     waist: bounded(100 + ((contour?.waist ?? 1) - 1) * 50, 96, 112),
     flare: bottom ? bounded(100 + ((contour?.leg ?? .8) - .8) * 70, 92, 140)
@@ -151,10 +153,11 @@ export async function readCloth(file: File): Promise<ClothImage> {
     const image = ctx.getImageData(0, 0, width, height);
     const result = isolate(image.data, width, height);
     const contour = measureContour(image.data, width, result);
+    const buttons = findButtons(image.data, width, result);
     canvas.width = result.width;
     canvas.height = result.height;
     ctx.putImageData(image, -result.left, -result.top);
-    return { canvas, contour, color: result.color, cut: result.cut, torso: result.torso, segmented: result.segmented };
+    return { canvas, contour, buttons, color: result.color, cut: result.cut, torso: result.torso, segmented: result.segmented };
   } finally {
     bitmap.close();
   }

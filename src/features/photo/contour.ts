@@ -1,6 +1,6 @@
 // Ratios in the isolated crop. Keep only compact measurements, never pixel data.
 export type Contour = {
-  shoulder: number; shortEnd: number; waist: number; hem: number; sleeve: number; sleeveEnd: number;
+  collar: number; shoulder: number; shortEnd: number; waist: number; hem: number; sleeve: number; sleeveEnd: number;
   curve: number; // centre drop relative to the edges
   leg: number; // lower leg width relative to thigh
   legCenter: number;
@@ -26,7 +26,7 @@ export function measureContour(data: Uint8ClampedArray, stride: number,
   const rows: [number, number][] = [];
   let sleeveEnd = 0;
   for (let step = 0; step <= 100; step++) {
-    const y = Math.floor((height - 1) * step / 100);
+    const y = Math.round((height - 1) * step / 100);
     const spans: { a: number; b: number; size: number }[] = [];
     for (let x = 0; x < width;) {
       if (!covered(x, y)) { x++; continue; }
@@ -75,9 +75,19 @@ export function measureContour(data: Uint8ClampedArray, stride: number,
     if (row <= 22) shoulder.push(span);
     if (left < .5 - body * .56 && right > .5 + body * .56) shortEnd = row / 100;
   }
+  // A raised neck has a narrow centred run above both shoulders. Reject
+  // isolated specks, hangers and shapes without a visible shoulder transition.
+  let stand = 0;
+  for (const [a, b] of rows.slice(0, 14)) {
+    const relative = (b - a) / body;
+    if (relative < .19 || relative > .54 || Math.abs(a + b - 1) > .12) break;
+    stand++;
+  }
+  const collar = stand >= 4 && rows.slice(stand, stand + 7).some(([a, b]) => b - a >= body * .82)
+    ? Math.min(100, (stand - 2) * 10) : 0;
   const thigh = median(thighs, .4);
   return {
-    rows, body, shoulder: median(shoulder, body) / body, shortEnd, waist: clamp(median(waist, body) / body, .75, 1.25),
+    rows, body, collar, shoulder: median(shoulder, body) / body, shortEnd, waist: clamp(median(waist, body) / body, .75, 1.25),
     hem: clamp(lower / body, .72, 1.45),
     curve: clamp(median(drops, .98) - median(edges, .98), -.06, .06),
     sleeve: median(sleeves, .31), sleeveEnd: sleeves.length >= 6 ? sleeveEnd : 0,

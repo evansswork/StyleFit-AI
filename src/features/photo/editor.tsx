@@ -117,7 +117,18 @@ export function PhotoEditor({ owner, wardrobe, blocked, onAdd, fit }: {
           </div>
           <p>{fit.front.contour ? "Bentuk awal mengikuti kontur foto." : "Bentuk awal mengikuti model studio."} Pilih kelenturan bahan untuk memperkirakan jatuh kain.</p>
         </fieldset>
+        {fit.cut === "Shirt" && (fit.front.buttons?.length
+          ? <button className="lock-button" type="button" disabled={fit.plain} aria-pressed={fit.buttons}
+            onClick={() => photos.setDraft({ ...fit, buttons: !fit.buttons })}>
+            Kancing 3D ({fit.front.buttons.length}) · {fit.buttons ? "Aktif" : "Nonaktif"}
+          </button>
+          : <p>Kancing belum terdeteksi. Gunakan foto depan dengan deretan kancing yang kontras.</p>)}
+        {fit.cut === "Tee" && <label className="collar-color">Warna kerah
+          <input type="color" value={fit.collarColor} disabled={fit.plain}
+            onChange={event => photos.setDraft({ ...fit, collarColor: event.target.value })} />
+        </label>}
         {([
+          ...(fit.cut === "Tee" ? [["collar", "Tinggi kerah", 0, 100]] as const : []),
           ["folds", "Intensitas lipatan", 0, 150],
           ["width", "Lebar potongan", 100, bottom ? 135 : 116],
           ["length", "Panjang pakaian", bottom ? 98 : 96, bottom ? 102 : 116],

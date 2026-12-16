@@ -152,3 +152,9 @@ Local checks passed with Node 24.14.0. Lint, typecheck and the production build 
 Kontur depan mengubah bentuk templat pakaian. Pengguna dapat membandingkan bentuk pada sudut yang sama dan mengatur kelenturan kain. Lipatan statis memperkirakan jatuh kain. Lengan yang terbentang pada foto dapat meregangkan detail bahu saat tangan manekin turun.
 
 Lint, pemeriksaan tipe, build, 42 tes unit, 10 pemeriksaan anggaran, 57 tes tamu dan 4 tes akun lulus lokal. Pemeriksaan visual memakai aset contoh di Chromium dan WebKit. Belum ada pembandingan dengan pakaian fisik pengguna atau pengujian pada ponsel fisik.
+
+## 16 Desember 2026 · Kerah dan kancing
+
+U27 diperiksa di Chromium desktop dan WebKit dengan viewport ponsel. Kaus putih 172 cm / 65 kg menutup pangkal leher pada sudut 352° di desktop. Pemeriksaan tambahan mencakup berat 35 dan 150 kg, tampak samping dan belakang, serta peralihan model. Fixture sintetis kemeja menghasilkan lima kandidat kancing. Akurasi pada koleksi pengguna dan perangkat fisik belum diuji.
+
+Lint, typecheck, build, 45 tes unit, 10 pemeriksaan anggaran, 60 tes tamu, dan 4 tes akun lulus lokal. Penerimaan pemilik masih menunggu.
