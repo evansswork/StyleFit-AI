@@ -573,11 +573,14 @@ async function printPixels(page: Page, back = false) {
     canvas.height = img.height;
     const context = canvas.getContext("2d")!;
     context.drawImage(img, 0, 0);
-    const { data } = context.getImageData(0, 0, img.width, img.height);
+    // In the default full-body camera the fixture's print sits on the
+    // chest. Exclude the floor, controls and skin tones from the sample.
+    const { data } = context.getImageData(img.width * .42, img.height * .28, img.width * .16, img.height * .16);
     let count = 0;
     for (let i = 0; i < data.length; i += 4) {
       const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
-      if (b < 115 && (back ? g > 140 && r < 110 : r > 140 && g < 110)) count++;
+      const primary = back ? g : r;
+      if (primary > 140 && primary > 2 * Math.max(b, back ? r : g)) count++;
     }
     return count;
   }, { png: shot.toString("base64"), back });
@@ -642,6 +645,8 @@ test("local front and reverse photos project onto the mannequin without network 
   await expect(page.getByRole("button", { name: "Lepas Seragam SF" })).toBeVisible();
   await expect.poll(() => printPixels(page)).toBeGreaterThan(80);
   await page.getByRole("button", { name: "Hapus foto Seragam SF" }).click();
+  await expect(page.getByRole("img", { name: "Foto Seragam SF" })).toHaveCount(0);
+  await expect(page.getByRole("img", { name: "Ilustrasi Seragam SF" }).first()).toBeVisible();
   await expect.poll(() => printPixels(page)).toBe(0);
   await expect(page.getByRole("button", { name: "Lepas Seragam SF" })).toBeVisible();
   await page.locator('input[type="file"]').setInputFiles(await shirtFile(page));
