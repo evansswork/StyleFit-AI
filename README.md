@@ -24,9 +24,17 @@ npm run start
 
 Build server Next.js standar tidak memerlukan Vercel. `npm run start` memakai build di `.next` beserta dependensi runtime; hosting dapat menjalankannya dengan Node.js. Bind default ke loopback untuk testing lokal; deployment menentukan reverse proxy, HTTPS, dan bind yang sesuai. Belum ada server online atau domain yang dibeli.
 
+## Coba dari foto pakaian
+
+Bentangkan satu pakaian di alas polos yang warnanya kontras. Ambil gambar lurus dari atas dengan seluruh bagian pakaian terlihat. Gunakan JPG, PNG, atau WebP hingga 10 MB dan 32 megapiksel. Pilih **Unggah foto baju** di beranda atau studio. Periksa potongan yang dipilih, lalu geser dan perbesar motif jika perlu. Foto belakang opsional. Klik salah satu foto untuk memilih sisi yang akan diatur.
+
+**Simpan ke lemari** menambahkan item dan memakaikannya. Untuk item lama, pilih **Terapkan foto ke** dan **Pakai di tab ini**. **Hapus foto** melepas tekstur tanpa menghapus item. Foto dan koreksi visual hilang saat dimuat ulang. Jika masuk akun, data item yang ditambahkan tetap ada. Foto diproses di browser.
+
+Pratinjau menggunakan lima potongan 3D yang tersedia. Lipatan, jatuh kain dan ukuran sebenarnya bisa berbeda. Latar ramai, pakaian yang sedang dipakai, foto miring dan bahan transparan dapat menghasilkan motif yang kurang sesuai.
+
 ## Mencoba alur utama
 
-1. Buka beranda. Ubah tinggi dan berat di **Ukuran tubuh** atau tab **Tubuh** di HP. Putar manekin dan coba mode **Model**.
+1. Dari beranda, pilih **Unggah foto baju** atau **Studio 3D** untuk mencoba koleksi contoh. Ubah tinggi dan berat di **Ukuran tubuh** atau tab **Tubuh** di HP. Putar manekin dan coba mode **Model**.
 2. Pilih pakaian contoh dari lemari. Ubah gaya dan cuaca atau kunci satu bagian di panel **Outfit**.
 3. Tekan **Tambah**, pilih kategori, isi nama dan warna, lalu **Simpan dan pakai**. Item masuk ke **Milikku**. Ulangi untuk atasan, bawahan, dan sepatu. Tambahkan outer untuk cuaca sejuk.
 4. Tekan **Lanjutkan pilihan ke stylist** dan **Buat kombinasi**. Ubah atribut, ganti bagian atau pilih alternatif. Akun lokal dapat menyimpan kombinasi ke lookbook.

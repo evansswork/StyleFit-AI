@@ -8,11 +8,20 @@ import { useOutfitScene } from "../avatar/use-outfit-scene";
 import { useGuestWardrobe } from "../wardrobe/guest-wardrobe";
 import type { Item } from "../styling/engine";
 
-function LiveStage({ items, onFailure }: { items: Item[]; onFailure: (mode: "fallback") => void }) {
+type Side = "front" | "back";
+function LiveStage({ items, onFailure, photoSide }: { items: Item[]; photoSide?: Side; onFailure: (mode: "fallback") => void }) {
   const { body, mannequin } = useGuestWardrobe();
   const { canvas, viewer } = useOutfitScene(items, onFailure);
+  const [side, setSide] = useState<Side>();
   const [angle, setAngle] = useState(12);
   const [zoom, setZoom] = useState(100);
+  if (side !== photoSide) {
+    setSide(photoSide);
+    if (photoSide) {
+      setAngle(photoSide === "front" ? 0 : 180);
+      setZoom(100);
+    }
+  }
   const drag = useRef<{ x: number; start: number; pointer: number } | null>(null);
   const rotate = (degrees: number) => setAngle((degrees % 360 + 360) % 360);
   useEffect(() => {
@@ -61,9 +70,14 @@ function LiveStage({ items, onFailure }: { items: Item[]; onFailure: (mode: "fal
   </>;
 }
 
-export function Stage({ items, message }: { items: Item[]; message: string }) {
+export function Stage({ items, message, photoSide }: { items: Item[]; photoSide?: Side; message: string }) {
   const [mode, setMode] = useState<"3d" | "2d" | "fallback">("3d");
   const [large, setLarge] = useState(false);
+  const [fitting, setFitting] = useState(!!photoSide);
+  if (fitting !== !!photoSide) {
+    setFitting(!!photoSide);
+    if (photoSide && mode === "2d") setMode("3d");
+  }
   return <section className="room-stage" aria-label="Ruang pas" data-expanded={large}
     onKeyDown={event => { if (event.key === "Escape") setLarge(false); }}>
     <div className="stage-top">
@@ -75,7 +89,7 @@ export function Stage({ items, message }: { items: Item[]; message: string }) {
         {large ? <ArrowsInSimpleIcon /> : <ArrowsOutSimpleIcon />}
       </button>
     </div>
-    {mode === "3d" ? <LiveStage items={items} onFailure={setMode} /> : <div className="flat-stage">
+    {mode === "3d" ? <LiveStage photoSide={photoSide} items={items} onFailure={setMode} /> : <div className="flat-stage">
       {mode === "fallback" && <p>3D gagal dimuat. Pilihanmu tetap ada. <button onClick={() => setMode("3d")}>Coba lagi</button></p>}
       {items.length ? <OutfitArt items={items} /> : <p>Pilih pakaian untuk melihat ilustrasi.</p>}
     </div>}

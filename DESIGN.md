@@ -2,13 +2,15 @@
 
 ## Arah visual
 
-Studio 3D adalah beranda. Manekin putih menonjol di atas panggung abu-abu dengan garis lantai dan penanda tinggi. Panel grafit memakai warna #1B1E22, teks terang, tipografi sistem, serta aksen #A1E6DD untuk pilihan dan tindakan utama. Tombol terpilih juga memiliki tanda centang atau status aksesibel. Gunakan bahasa Indonesia yang singkat dan tidak menghakimi bentuk tubuh.
+Beranda menampilkan satu pakaian besar dengan judul StyleFit berhuruf Unbounded di depannya. Label AI dan tindakan utama memakai mint. Latar kain biru malam bereaksi terhadap gerak penunjuk. Sediakan jeda dan hormati reduced motion. Jaket adalah gambar editorial statis. Kemeja dan sneaker bisa diputar dengan sentuhan, mouse dan tombol panah. Tampilkan gambar lokal jika 3D tidak tersedia.
+
+Di studio, manekin putih menonjol di atas panggung biru keabuan dengan garis lantai dan penanda tinggi. Panel biru gelap memakai warna #161B25, teks terang, tipografi sistem, serta aksen #A1E6DD untuk pilihan dan tindakan utama. Tombol terpilih juga memiliki tanda centang atau status aksesibel. Gunakan bahasa Indonesia yang singkat dan tidak menghakimi bentuk tubuh.
 
 Foto pemilik tetap utuh dengan rasio 16:9 dan judul **Sunrise Through the Rain Concept Idea** di tautan inspirasi, halaman inspirasi dan stylist. Gerak masuk singkat mengikuti preferensi reduced motion.
 
 ## Alur pertama
 
-1. Pengunjung langsung melihat manekin berpakaian. Di desktop, tubuh dan outfit di kiri, panggung di tengah, lemari di kanan. Pada HP, panggung tetap terlihat saat pengguna berpindah panel **Lemari**, **Tubuh**, dan **Outfit**.
+1. Pilih **Studio 3D** atau **Unggah foto baju** untuk membuka manekin berpakaian. Di desktop, tubuh dan outfit di kiri, panggung di tengah, lemari di kanan. Pada HP, panggung tetap terlihat saat pengguna berpindah panel **Lemari**, **Tubuh**, dan **Outfit**.
 2. Ubah tinggi dan berat lewat angka atau penggeser, ganti manekin dengan model berwajah, lalu putar dan perbesar. Angka awal adalah contoh. Jelaskan batas perkiraan visual dan masa simpan.
 3. Pilih gambar untuk mengganti satu item. **Tambah** membuka dialog kategori, nama, dan warna. Pakaian baru masuk ke **Milikku** dan langsung dipakai kecuali kategorinya terkunci. Bagian kosong mendapat pakaian dasar netral. Item contoh dan pakaian dasar tidak menjadi milik pengguna.
 4. **Lanjutkan pilihan ke stylist** membawa koleksi aktif beserta pilihan dan kunci. Ukuran tubuh tidak masuk URL. Navigasi **Coba stylist** membuka stylist langsung.
@@ -40,7 +42,8 @@ Motion berdurasi singkat dipakai untuk transisi keadaan. Hormati `prefers-reduce
 
 | Rute yang ditargetkan | Tujuan |
 | --- | --- |
-| `/` | Landing dan demo |
+| `/` | Galeri dan pemilih foto |
+| `/studio` | Manekin, demo, foto dan lemari |
 | `/stylist` | Kebutuhan dan rekomendasi |
 | `/wardrobe` | Lemari serta edit atribut |
 | `/inspiration` | Drama, karakter, dan referensi |
@@ -53,6 +56,7 @@ Rute tahap lanjut hanya diaktifkan ketika alurnya tersedia. Area publik menjelas
 
 ## Keadaan komponen
 
+- Saat mencoba foto, panel kanan menampilkan foto depan, belakang, potongan, nama dan koreksi motif. Ukuran tubuh dan detail foto aktif berada di kiri. Pada HP pengguna menggulir panel di bawah manekin dan bisa membuka **Atur ukuran tubuh**. Tombol simpan, penjelasan masa simpan dan tombol batal harus mudah ditemukan.
 - Stylist memasangkan kolom input dengan papan outfit di desktop dan menumpuknya di HP. Status kategori lemari mengikuti gaya dan cuaca saat ini. Form memakai kategori pertama yang belum cocok sebagai pilihan awal. Pengaturan gaya dan cuaca tiap pakaian bisa dibuka bila perlu. Tombol buat kombinasi berada sebelum daftar item. Jika semua kategori sudah siap, tombol muncul sebelum form tambah pakaian. Tautan hasil serta kembali ke lemari memindahkan fokus ke judul tujuan. Foto inspirasi tampil sebelum ada outfit. Setelah kombinasi dibuat, pengguna dapat memilih alternatif yang tampil di preview. Hasil lama dibersihkan saat data yang mendasarinya berubah.
 - Item pakaian memperlihatkan gambar, kategori, warna, status dimiliki, dan tindakan yang relevan.
 - Hasil outfit memperlihatkan kombinasi, alasan, kebutuhan tambahan, serta visual yang tersedia. Harga belum diketahui ditulis apa adanya.

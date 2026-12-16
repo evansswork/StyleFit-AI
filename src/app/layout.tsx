@@ -1,5 +1,7 @@
+import { PhotoProvider } from "@/features/photo/photos";
 import type { Metadata } from "next";
 import { GuestWardrobeProvider } from "@/features/wardrobe/guest-wardrobe";
+import "@fontsource/unbounded/latin-900.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -8,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="id"><body><a href="#main" className="skip-link">Lewati ke isi utama</a><GuestWardrobeProvider>{children}</GuestWardrobeProvider></body></html>;
+  return <html lang="id" data-scroll-behavior="smooth"><body><a href="#main" className="skip-link">Lewati ke isi utama</a><GuestWardrobeProvider><PhotoProvider>{children}</PhotoProvider></GuestWardrobeProvider></body></html>;
 }

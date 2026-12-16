@@ -41,7 +41,7 @@ Rekonstruksi otomatis pakaian 3D dari sembarang gambar tetap berada pada jalur r
 
 ## F00 Landing page yang dapat dicoba
 
-Beranda membuka ruang pas 3D tanpa login. Pengunjung dapat mencoba koleksi contoh atau memasukkan pakaian sendiri secara manual. Pengguna bisa memilih manekin atau model berwajah, mengubah tinggi dan berat opsional, lalu memutar dan membandingkan pakaian. Ukuran hanya mengubah perkiraan visual selama tab aktif dan kembali ke contoh saat halaman dimuat ulang. Pakaian dasar pada slot kosong tidak dihitung sebagai isi lemari. Pengguna bisa beralih ke ilustrasi 2D kapan saja.
+Beranda membuka galeri pakaian. Dari sana pengunjung bisa masuk ke ruang pas 3D tanpa login melalui foto atau tombol Studio 3D. Pengunjung dapat mencoba koleksi contoh atau memasukkan pakaian sendiri secara manual. Pengguna bisa memilih manekin atau model berwajah, mengubah tinggi dan berat opsional, lalu memutar dan membandingkan pakaian. Ukuran hanya mengubah perkiraan visual selama tab aktif dan kembali ke contoh saat halaman dimuat ulang. Pakaian dasar pada slot kosong tidak dihitung sebagai isi lemari. Pengguna bisa beralih ke ilustrasi 2D kapan saja.
 
 | ID | Kriteria penerimaan |
 | --- | --- |
@@ -51,6 +51,12 @@ Beranda membuka ruang pas 3D tanpa login. Pengunjung dapat mencoba koleksi conto
 | L04 | CTA Lanjutkan pilihan ke stylist membawa pilihan dan kunci yang valid dari koleksi aktif. Coba stylist membuka alur langsung |
 | L05 | Demo bekerja tanpa login, API key, unggahan foto, serta panggilan berbayar; memuat ulang memakai default atau state tersimpan yang valid |
 | L06 | Keyboard dan sentuhan dapat menjalankan interaksi; reduced motion menjaga fungsi; tata letak bekerja mulai lebar 360 px |
+
+## F03 dan F08 · Foto di permukaan manekin
+
+- Foto depan memulai pratinjau tanpa menambah item. Pengguna bisa membatalkan, mengganti foto, memilih potongan kaus, kemeja, jaket, celana atau jeans, serta mengoreksi lebar, panjang, posisi dan skala motif. Sisi belakang memakai warna dasar sampai pengguna menambahkan foto belakang. Pengaturan motif kedua sisi independen.
+- Item baru masuk ke lemari milik pengguna saat disimpan. Pemasangan foto pada item lama dengan kategori sama hanya mengubah tampilannya di tab ini. Kategori yang terkunci tetap terlindungi. Foto dapat dilepas secara terpisah dari item.
+- Foto pakaian hanya diproses di memori browser. Atribut item akun tersimpan tanpa foto, parameter tubuh atau koreksi visual. Pengguna melihat penjelasan ini sebelum menyimpan. Muat ulang menghapus tekstur. Hasil merupakan perkiraan pada model serupa. Pembuatan pola jahit 3D khusus, validasi ukuran dan F09 pada foto tubuh tetap di luar tahap ini.
 
 Animasi dipakai untuk perpindahan pilihan dan umpan balik. Avatar berputar, paralaks, atau animasi scroll boleh ditambahkan ketika mendukung pemahaman dan performa; semuanya tidak menggantikan interaksi L01 sampai L06.
 

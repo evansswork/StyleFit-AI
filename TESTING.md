@@ -90,7 +90,7 @@ Setelah tugas, tanyakan: Apakah ada outfit yang ingin kamu pakai? Apa yang masih
 
 | Kode | Tugas | Hasil yang diperiksa |
 | --- | --- | --- |
-| U20 | Ubah gaya dan cuaca pada demo, ganti satu item, pertahankan pilihan, lalu lanjutkan ke stylist | Preview benar-benar berubah sesuai fixture; pilihan yang dipertahankan konsisten; label demo terlihat; CTA membuka alur dan membawa pilihan valid |
+| U20 | Buka Studio 3D dari beranda. Ubah gaya dan cuaca pada demo, ganti satu item, pertahankan pilihan, lalu lanjutkan ke stylist | Preview benar-benar berubah sesuai fixture; pilihan yang dipertahankan konsisten; label demo terlihat; CTA membuka alur dan membawa pilihan valid |
 | U21 | Jalankan demo dengan keyboard dan sentuhan pada lebar 360 px atau 390 px, kemudian aktifkan reduced motion | Semua kontrol tetap bisa dipakai; focus dan pilihan terbaca; tidak ada isi penting terpotong; fungsi tetap tersedia tanpa animasi |
 
 ## Kriteria penerimaan Product Owner
@@ -137,7 +137,7 @@ Kriteria berlaku pada fitur yang diaktifkan untuk rilis tersebut. Semua hasil me
 
 - Ulangi impor draft guest yang sama dan perpindahan akun. Tidak ada item ganda atau data akun sebelumnya terbuka. Coba reload sebelum login; batas kehilangan draft sudah dijelaskan, dan tidak ada foto pribadi tersisa di penyimpanan browser permanen.
 
-- Pada landing, masukkan identifier query yang tidak dikenal dan buat semua item terkunci sebelum mengganti preset. Nilai salah kembali ke keadaan valid; item terkunci tidak dibuka otomatis dan kendala dijelaskan.
+- Pada demo studio, masukkan identifier query yang tidak dikenal dan buat semua item terkunci sebelum mengganti preset. Nilai salah kembali ke keadaan valid; item terkunci tidak dibuka otomatis dan kendala dijelaskan.
 
 ## Pencatatan hasil dan keputusan rilis
 
@@ -172,9 +172,17 @@ Cakupan aktif adalah F00 penuh, serta bagian guest/manual F01/F03/F06/F07/F14. U
 - Account browser checks cover editor authorization, publishing, and unpublishing. An unpublished entry is absent from the public catalog and its direct link recovers to the stylist.
 - Domain checks cover curated color preferences and verify that a locked garment takes priority.
 
-## U10, U20, U21 · Ruang pas di beranda
+## U10, U20, U21 · Ruang pas di `/studio`
 
 - Coba mengubah tinggi dan berat, masukkan angka di luar rentang, lalu perbaiki. Bandingkan siluet dan posisi kaki, termasuk dari belakang. Coba reset dan beralih antara manekin dan model.
 - Pilih kategori, ganti pakaian, kunci satu bagian, kemudian ubah gaya atau cuaca. Pastikan kunci yang bertentangan menghasilkan penjelasan.
 - Masukkan atasan, bawahan, dan sepatu ke Milikku. Lanjutkan ke stylist. Hanya item pribadi yang dipilih boleh tampil dalam kombinasi lemari. Ulangi sebagai akun dan pastikan hanya pakaian yang tersimpan setelah reload.
 - Uji ulang dengan keyboard, lebar 360 dan 390 px, reduced motion serta kehilangan konteks WebGL. Periksa fallback dan pemulihan 3D tanpa kehilangan pilihan.
+
+## U24 · Foto ke manekin
+
+1. Coba galeri dengan mouse, sentuhan dan tombol panah. Coba jeda, reduced motion dan mode tanpa WebGL. Pastikan tetap bisa masuk ke studio.
+2. Pilih file rusak dan lanjutkan dengan foto kaus dengan tulisan asimetris di atas alas polos. Periksa arah, posisi dan warna pada manekin, lalu uji foto belakang dengan motif berbeda. Geser satu sisi dan pastikan sisi lain tetap.
+3. Ubah lebar, panjang dan ukuran tubuh. Putar model, coba reset dan ganti potongan. Uji tampilan 2D saat WebGL hilang. Batalkan dan periksa jumlah item.
+4. Simpan sebagai tamu. Pastikan motif terlihat di manekin. Lepaskan foto dan pasang ulang ke item yang sama. Periksa tidak ada duplikat. Coba kategori terkunci, lanjutkan ke stylist, lalu muat ulang.
+5. Ulangi dengan akun uji. Periksa permintaan jaringan saat memilih dan menyimpan. Foto, nama file, koreksi dan ukuran tubuh tidak boleh dikirim. Atribut pakaian tetap ada setelah reload, tekstur hilang.

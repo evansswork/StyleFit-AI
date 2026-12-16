@@ -1,9 +1,9 @@
 /* The fitting room keeps the subject in view while each rail scrolls independently. */
 .fitting-room, .body-controls, .room-header {
   --header: 70px;
-  --room: #1b1e22;
-  --well: #111417;
-  --edge: #383c42;
+  --room: #161b25;
+  --well: #0a0e15;
+  --edge: #333b4b;
   --soft: #b4bbc3;
   --ice: #a1e6dd;
   --pad: clamp(16px, 1.7vw, 30px);
@@ -27,7 +27,7 @@
   padding: 0 var(--pad);
   align-items: center;
   height: var(--header);
-  background: #16181c;
+  background: #10131d;
   border-bottom: 1px solid var(--edge);
 }
 .room-header .wordmark { justify-self: start; }
@@ -103,7 +103,7 @@
   grid-area: stage;
   isolation: isolate;
   overflow: hidden;
-  background: radial-gradient(ellipse at 47% 39%, #777e86 0%, #50575e 50%, #32373e 90%);
+  background: radial-gradient(ellipse at 47% 39%, #748198 0%, #475366 50%, #242c3c 90%);
 }
 .room-stage::before {
   content: "";
@@ -204,7 +204,7 @@
 .piece-scroll { overflow: auto; padding: 19px var(--pad); }
 .piece-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px 13px; }
 .piece-grid .piece { display: grid; justify-content: stretch; text-align: left; min-width: 0; gap: 8px; font-size: 13px; align-content: start; overflow-wrap: anywhere; }
-.piece-frame { position: relative; display: grid; place-items: center; background: radial-gradient(ellipse at center, #454b50, #303439); border-radius: 11px; border: 1px solid #ffffff0a; height: clamp(105px, 14.8vh, 166px); }
+.piece-frame { position: relative; display: grid; place-items: center; background: radial-gradient(ellipse at center, #424e63, #283241); border-radius: 11px; border: 1px solid #ffffff0a; height: clamp(105px, 14.8vh, 166px); }
 .piece-image {
   display: block;
   width: 85%;
@@ -332,5 +332,5 @@
   .room-status:not(:empty) { animation: none; }
 }
 
-.fitting-room:has(.room-stage[data-expanded=true]) :is(.room-header, .room-settings, .room-closet, .room-next, .mobile-tools) { visibility: hidden; }
+.fitting-room:has(.room-stage[data-expanded=true]) :is(.room-header, .room-settings, .room-closet, .room-next, .mobile-tools, .photo-editor) { visibility: hidden; }
 .room-header nav a { min-height: 44px; }

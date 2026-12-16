@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { usePhotos } from "../photo/photos";
 import type { Item } from "../styling/engine";
 import type { mountOutfitScene } from "./outfit-scene";
 
 export function useOutfitScene(items: Item[], onFailure: (mode: "fallback") => void) {
+  const { draft, saved } = usePhotos();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [viewer, setViewer] = useState<Awaited<ReturnType<typeof mountOutfitScene>> | null>(null);
   useEffect(() => {
@@ -29,6 +31,6 @@ export function useOutfitScene(items: Item[], onFailure: (mode: "fallback") => v
     };
   }, [onFailure]);
 
-  useEffect(() => { viewer?.setOutfit(items); }, [viewer, items]);
+  useEffect(() => { viewer?.setOutfit(items, draft ? { ...saved, [draft.id]: draft } : saved); }, [viewer, items, draft, saved]);
   return { canvas, viewer };
 }

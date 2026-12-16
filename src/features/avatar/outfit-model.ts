@@ -1,9 +1,10 @@
 import { Mesh, MeshStandardMaterial, Texture, type BufferGeometry, type Group, type Material } from "three";
 import type { Item } from "../styling/engine";
+import type { PhotoFit } from "../photo/analyze";
 import { garmentTemplate } from "./garment-template";
 import { winterLayers, type WinterLayer } from "./winter-layers";
 
-export function dressModel(model: Group, items: Item[], showOuter: boolean, showScannedShoes = false, winter?: WinterLayer) {
+export function dressModel(model: Group, items: Item[], showOuter: boolean, showScannedShoes = false, winter?: WinterLayer, photos: Record<string, PhotoFit> = {}) {
   const garment = (name: string, color: string | undefined, visible: boolean) => {
     const mesh = model.getObjectByName(name)?.getObjectByProperty("isMesh", true);
     if (!(mesh instanceof Mesh) || !(mesh.material instanceof MeshStandardMaterial)) {
@@ -21,7 +22,7 @@ export function dressModel(model: Group, items: Item[], showOuter: boolean, show
   garment("Outer", outerColor, layered);
   garment("Vest", winterLayers[1].color, winter === "mid");
   garment("VestUnder", winterLayers[1].color, winter === "outer");
-  const tee = !winter && !!top && garmentTemplate(top) === "Tee";
+  const tee = !winter && !!top && (photos[top.id]?.cut ?? garmentTemplate(top)) === "Tee";
   // Separate inner panels keep sleeves and the shirt back from poking through the jacket.
   garment("ShirtUnder", topColor, layered && !tee && !winter);
   garment("ShirtForVest", topColor, winter === "mid");
@@ -34,7 +35,7 @@ export function dressModel(model: Group, items: Item[], showOuter: boolean, show
     if (node.name.startsWith("Skin")) node.visible = !tee || layered;
   });
   const bottom = items.find(item => item.slot === "bottom");
-  const denim = !!bottom && garmentTemplate(bottom) === "Denim";
+  const denim = !!bottom && (photos[bottom.id]?.cut ?? garmentTemplate(bottom)) === "Denim";
   garment("Denim", bottom?.color, denim);
   garment("Chinos", bottom?.color, !denim);
   const shoes = items.find(item => item.slot === "shoes");
