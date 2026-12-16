@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import {
   ArrowRightIcon, ArrowUpRightIcon, CheckIcon, CloudIcon, CoatHangerIcon,
   LockKeyIcon, LockKeyOpenIcon, PersonIcon, SlidersHorizontalIcon, SunIcon,
-  SwapIcon,
+  SwapIcon, PencilSimpleIcon, TrashIcon,
 } from "@phosphor-icons/react";
 import { SiteHeader } from "@/components/site-header";
 import { BodyControls } from "../avatar/body-controls";
@@ -185,11 +185,23 @@ export function DemoStudio({ account, accountsEnabled, unavailable }: {
           {filtered.length ? <div className="piece-grid">
             {filtered.map(item => {
               const active = state.selected[item.slot] === item.id;
-              return <button className="piece" key={item.id} aria-pressed={active} aria-label={(active && own ? "Lepas " : "Pakai ") + item.name}
+              return <div className="rack-item" key={item.id}><button className="piece" aria-pressed={active} aria-label={(active && own ? "Lepas " : "Pakai ") + item.name}
                 onClick={() => wear(item)}>
                 <span className="piece-frame"><Thumbnail item={item} />{active && <span className="chosen"><CheckIcon weight="bold" /></span>}</span>
                 <span>{item.name}</span>
-              </button>;
+              </button>
+              {own && photos.saved[item.id] && <div className="rack-actions">
+                <button aria-label={"Edit foto " + item.name} disabled={photos.pending} onClick={() => {
+                  if (personal.locked.includes(item.slot)) return setMessage("Lepas kunci di panel Outfit untuk mengedit.");
+                  photos.edit(item.id);
+                }}><PencilSimpleIcon />Edit</button>
+                <button aria-label={"Hapus foto " + item.name} disabled={photos.pending} onClick={() => {
+                  if (personal.locked.includes(item.slot)) return setMessage("Lepas kunci di panel Outfit untuk menghapus foto.");
+                  photos.forget(item.id);
+                  setMessage("Foto dihapus. Item tetap ada di lemari.");
+                }}><TrashIcon /></button>
+              </div>}
+              </div>;
             })}
           </div> : <div className="empty-rack"><CoatHangerIcon size={36} />
             <p>{own ? "Belum ada pakaian di sini. Pilih Tambah untuk memasukkan pakaianmu." : "Pilih cuaca Sejuk untuk mencoba outer."}</p>
@@ -197,10 +209,6 @@ export function DemoStudio({ account, accountsEnabled, unavailable }: {
         </div>
       </section>
       <div className="room-next">
-        {own && worn.some(item => photos.saved[item.id]) && <div className="photo-removal">
-          {worn.filter(item => photos.saved[item.id]).map(item =>
-            <button key={item.id} onClick={() => { photos.forget(item.id); setMessage("Foto dihapus. Item tetap ada di lemari."); }}>Hapus foto {item.name}</button>)}
-        </div>}
         <p>{own ? "Ketuk lagi untuk melepas. Bagian kosong memakai pakaian dasar." : "Model serupa. Pilih pakaian untuk mencobanya."}</p>
         <Link className="continue" onClick={handoff} prefetch={false} href={own ? "/stylist?from=studio&view=3d" : demoHref(demo) + "&view=3d"}>
           Lanjutkan pilihan ke stylist <ArrowRightIcon size={20} />

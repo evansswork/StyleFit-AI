@@ -743,3 +743,36 @@ test("close-up keeps the viewing angle and shows the uploaded tee binding", asyn
   await expect(collar).toHaveCount(0);
   await expect(page.getByText(/Kancing belum terdeteksi/)).toBeVisible();
 });
+
+test("saved photo can be corrected, canceled and reopened without creating or equipping another item", async ({ page }) => {
+  await page.goto("/studio");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await page.locator('input[type="file"]').setInputFiles(await shirtFile(page));
+  await expect(page.locator(".stage-ruler")).toBeVisible({ timeout: 15000 });
+  const collar = page.getByLabel("Tinggi kerah");
+  await collar.press("End");
+  await button("Simpan ke lemari").click();
+  await button("Lepas Kaus dari foto").click();
+  const edit = button("Edit foto Kaus dari foto");
+  await edit.click();
+  await expect(collar).toHaveValue("100");
+  await collar.press("Home");
+  await button("Urungkan perubahan").click();
+  await expect(collar).toHaveValue("100");
+  await button("Ulangi perubahan").click();
+  await expect(collar).toHaveValue("0");
+  await button("Batalkan foto").click();
+  await edit.click();
+  await expect(collar).toHaveValue("100");
+  await expect(page.getByLabel("Potongan 3D").locator("option")).toHaveCount(2);
+  await collar.press("Home");
+  await button("Simpan perubahan").click();
+  await expect(button("Pakai Kaus dari foto")).toBeVisible();
+  await expect(button("Milikku (1)")).toBeVisible();
+  await edit.click();
+  await expect(collar).toHaveValue("0");
+  await button("Batalkan foto").click();
+  await button("Hapus foto Kaus dari foto").click();
+  await expect(edit).toHaveCount(0);
+  await expect(button("Pakai Kaus dari foto")).toBeVisible();
+});

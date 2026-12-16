@@ -15,9 +15,11 @@ function LiveStage({ items, onFailure, photoSide }: { items: Item[]; photoSide?:
   const [side, setSide] = useState<Side>();
   const [angle, setAngle] = useState(12);
   const [detail, setDetail] = useState(false);
+  const lower = !!photoSide && items.at(-1)?.slot === "bottom";
   const [zoom, setZoom] = useState(100);
   if (side !== photoSide) {
     setSide(photoSide);
+    if (!photoSide) setDetail(false);
     if (photoSide) {
       setAngle(photoSide === "front" ? 0 : 180);
       setZoom(100);
@@ -27,8 +29,8 @@ function LiveStage({ items, onFailure, photoSide }: { items: Item[]; photoSide?:
   const rotate = (degrees: number) => setAngle((degrees % 360 + 360) % 360);
   useEffect(() => {
     viewer?.setView({ rotation: angle, zoom, width: 100, height: 100, showOuter: true,
-      framing: detail ? "collar" : "outfit", body, mannequin, studio: true });
-  }, [viewer, angle, zoom, body, mannequin, detail]);
+      framing: detail ? (lower ? "trousers" : "collar") : "outfit", body, mannequin, studio: true });
+  }, [viewer, angle, zoom, body, mannequin, detail, lower]);
 
   return <>
     <div className="stage-viewport">
@@ -58,7 +60,7 @@ function LiveStage({ items, onFailure, photoSide }: { items: Item[]; photoSide?:
       </>}
     </div>
     <button type="button" className="collar-view" aria-pressed={detail}
-      onClick={() => { setDetail(!detail); setZoom(100); }}>{detail ? "Seluruh tubuh" : "Detail kerah"}</button>
+      onClick={() => { setDetail(!detail); setZoom(100); }}>{detail ? "Seluruh tubuh" : lower ? "Detail celana" : "Detail kerah"}</button>
     <div className="camera-bar" role="group" aria-label="Kamera 3D">
       <button aria-label="Putar ke kiri" onClick={() => rotate(angle - 30)}><CaretLeftIcon /></button>
       <span title="Sudut putar"><ArrowsClockwiseIcon />{angle}°</span>

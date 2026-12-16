@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowClockwiseIcon, CameraPlusIcon, UploadSimpleIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowClockwiseIcon, ArrowBendUpLeftIcon, ArrowBendUpRightIcon, CameraPlusIcon, UploadSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { changeAccountWardrobe } from "@/server/wardrobe-actions";
 import { fabrics, type Fabric } from "../avatar/drape";
 import { BodyControls } from "../avatar/body-controls";
@@ -44,17 +44,19 @@ export function PhotoEditor({ owner, wardrobe, blocked, onAdd, fit }: {
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
   const item = fittingItem(fit);
-  const [target, setTarget] = useState("");
+  const [target, setTarget] = useState(photos.editing ?? "");
+  const gesture = useRef(0);
   const compatible = wardrobe.filter(record => record.slot === item.slot);
   const existing = compatible.find(record => record.id === target);
+  const missing = !!photos.editing && !existing;
   const bottom = item.slot === "bottom";
   const cropKey = fit.side === "back" ? "backCrop" : "frontCrop";
   const settings = { ...fit, ...fit[cropKey] };
-  const reset = (cut: Cut) => photos.setDraft({ ...defaultFit(fit.front, cut), id: fit.id, back: fit.back, side: fit.side });
+  const reset = (cut: Cut) => photos.change({ ...defaultFit(fit.front, cut), id: fit.id, back: fit.back, side: fit.side });
   async function commit() {
-    if (saving || blocked || photos.pending) return;
+    if (saving || blocked || photos.pending || missing) return;
     if (existing) {
-      onAdd(existing);
+      if (!photos.editing) onAdd(existing);
       photos.save(existing.id);
       return;
     }
@@ -79,53 +81,64 @@ export function PhotoEditor({ owner, wardrobe, blocked, onAdd, fit }: {
   }
   return <>
     <section className="photo-editor" aria-label="Atur foto pakaian">
-      <div className="rail-title"><h2>Coba dari foto</h2>
+      <div className="rail-title"><h2>{photos.editing ? "Edit foto" : "Coba dari foto"}</h2>
         <button type="button" disabled={saving} className="icon-action" aria-label="Batalkan foto" onClick={photos.cancel}><XIcon /></button>
       </div>
-      <fieldset disabled={saving || photos.pending}>
+      {photos.editing && <p className="editing-name">{existing?.name}</p>}
+      <fieldset disabled={saving || photos.pending || missing}>
         <div className="photo-sources">
           <div><button type="button" className="photo-side" aria-pressed={fit.side === "front"}
             onClick={() => photos.setDraft({ ...fit, side: "front" })}><PhotoThumb image={fit.front} label="Foto depan" /></button><ChoosePhoto label="Ganti depan" /></div>
           <div>{fit.back ? <button type="button" className="photo-side" aria-pressed={fit.side === "back"}
             onClick={() => photos.setDraft({ ...fit, side: "back" })}><PhotoThumb image={fit.back} label="Foto belakang" /></button> : <CameraPlusIcon size={32} />}
             <ChoosePhoto label={fit.back ? "Ganti belakang" : "Foto belakang"} side="back" />
-            {fit.back && <button className="remove-reverse" aria-label="Hapus foto belakang" onClick={() => photos.setDraft({ ...fit, side: "front", back: undefined })}><XIcon /></button>}
+            {fit.back && <button className="remove-reverse" aria-label="Hapus foto belakang" onClick={() => photos.change({ ...fit, side: "front", back: undefined })}><XIcon /></button>}
           </div>
         </div>
         <p>{fit.front.segmented ? "Periksa potongan dan motif di manekin." : "Latar kurang jelas. Coba foto pakaian terbentang di alas polos yang kontras."} {fit.back ? "Pilih foto untuk mengatur motif tiap sisi." : "Tanpa foto belakang, sisi itu memakai warna dasar."}</p>
-        <label>Potongan 3D<select value={fit.cut} onChange={event => { setTarget(""); reset(event.target.value as Cut); }}>
-          {Object.entries(cuts).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        <label>Potongan 3D<select value={fit.cut} onChange={event => {
+          const next = event.target.value as Cut;
+          if (slotFor(next) !== item.slot) setTarget("");
+          reset(next);
+        }}>
+          {Object.entries(cuts).filter(([key]) => !photos.editing || slotFor(key as Cut) === item.slot).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select></label>
-        {compatible.length > 0 && <label>Terapkan foto ke<select value={existing?.id ?? ""} onChange={event => setTarget(event.target.value)}>
+        {!photos.editing && compatible.length > 0 && <label>Terapkan foto ke<select value={existing?.id ?? ""} onChange={event => setTarget(event.target.value)}>
           <option value="">Pakaian baru</option>
           {compatible.map(record => <option value={record.id} key={record.id}>{record.name}</option>)}
         </select></label>}
-        {!existing && <label>Nama pakaian<input placeholder={item.name} maxLength={60} value={name} onChange={event => setName(event.target.value)} /></label>}
+        {!existing && !photos.editing && <label>Nama pakaian<input placeholder={item.name} maxLength={60} value={name} onChange={event => setName(event.target.value)} /></label>}
         <details className="photo-measures"><summary>Atur ukuran tubuh</summary><BodyControls /></details>
         <div className="rail-title"><h3>Bentuk &amp; motif</h3>
-          <button className="icon-action" aria-label="Reset bentuk dan motif" onClick={() => reset(fit.cut)}><ArrowClockwiseIcon /></button>
+          <div className="edit-actions">
+            <button type="button" className="icon-action" aria-label="Urungkan perubahan" disabled={!photos.canUndo}
+              onClick={() => photos.travel("undo")}><ArrowBendUpLeftIcon /></button>
+            <button type="button" className="icon-action" aria-label="Ulangi perubahan" disabled={!photos.canRedo}
+              onClick={() => photos.travel("redo")}><ArrowBendUpRightIcon /></button>
+            <button type="button" className="icon-action" aria-label="Reset bentuk dan motif" onClick={() => reset(fit.cut)}><ArrowClockwiseIcon /></button>
+          </div>
         </div>
         <div className="switcher drape-compare" role="group" aria-label="Bandingkan bentuk 3D">
-          <button type="button" aria-pressed={!!fit.plain} onClick={() => photos.setDraft({ ...fit, plain: true })}>Model dasar</button>
-          <button type="button" aria-pressed={!fit.plain} onClick={() => photos.setDraft({ ...fit, plain: false })}>Ikuti foto</button>
+          <button type="button" aria-pressed={!!fit.plain} onClick={() => photos.change({ ...fit, plain: true })}>Model dasar</button>
+          <button type="button" aria-pressed={!fit.plain} onClick={() => photos.change({ ...fit, plain: false })}>Ikuti foto</button>
         </div>
         <fieldset className="drape-preset" disabled={fit.plain}>
           <legend>Karakter kain</legend>
           <div className="switcher">
             {(Object.keys(fabrics) as Fabric[]).map(key => <button type="button" key={key}
-              aria-pressed={fit.fabric === key} onClick={() => photos.setDraft({ ...fit, fabric: key })}>{fabrics[key].name}</button>)}
+              aria-pressed={fit.fabric === key} onClick={() => photos.change({ ...fit, fabric: key })}>{fabrics[key].name}</button>)}
           </div>
           <p>{fit.front.contour ? "Bentuk awal mengikuti kontur foto." : "Bentuk awal mengikuti model studio."} Pilih kelenturan bahan untuk memperkirakan jatuh kain.</p>
         </fieldset>
         {fit.cut === "Shirt" && (fit.front.buttons?.length
           ? <button className="lock-button" type="button" disabled={fit.plain} aria-pressed={fit.buttons}
-            onClick={() => photos.setDraft({ ...fit, buttons: !fit.buttons })}>
+            onClick={() => photos.change({ ...fit, buttons: !fit.buttons })}>
             Kancing 3D ({fit.front.buttons.length}) · {fit.buttons ? "Aktif" : "Nonaktif"}
           </button>
           : <p>Kancing belum terdeteksi. Gunakan foto depan dengan deretan kancing yang kontras.</p>)}
         {fit.cut === "Tee" && <label className="collar-color">Warna kerah
           <input type="color" value={fit.collarColor} disabled={fit.plain}
-            onChange={event => photos.setDraft({ ...fit, collarColor: event.target.value })} />
+            onChange={event => photos.change({ ...fit, collarColor: event.target.value })} />
         </label>}
         {([
           ...(fit.cut === "Tee" ? [["collar", "Tinggi kerah", 0, 100]] as const : []),
@@ -144,11 +157,12 @@ export function PhotoEditor({ owner, wardrobe, blocked, onAdd, fit }: {
         ] as const).map(([key, label, min, max]) => <label key={key} className="fit-range">
           <span>{label}<span aria-hidden="true">{settings[key]}%</span></span>
           <input type="range" disabled={fit.plain && key !== "scale" && key !== "x" && key !== "y"} min={min} max={max} value={settings[key]} aria-label={label}
+            onPointerDown={() => gesture.current++} onKeyDown={() => gesture.current++}
             onChange={event => {
               const value = Number(event.target.value);
-              photos.setDraft(key !== "scale" && key !== "x" && key !== "y"
+              photos.change(key !== "scale" && key !== "x" && key !== "y"
                 ? { ...fit, [key]: value }
-                : { ...fit, [cropKey]: { ...fit[cropKey], [key]: value } });
+                : { ...fit, [cropKey]: { ...fit[cropKey], [key]: value } }, fit.side + key + gesture.current);
             }} />
         </label>)}
         <p>Pratinjau statis pada potongan serupa. Lipatan dan ukuran asli bisa berbeda.</p>
@@ -156,9 +170,10 @@ export function PhotoEditor({ owner, wardrobe, blocked, onAdd, fit }: {
     </section>
     <div className="room-next">
       <p>{existing ? "Foto akan menggantikan tampilan item di tab ini sampai dimuat ulang. Data lemari tetap sama." : owner ? "Hanya nama, warna dan atribut pakaian masuk akun. Foto hilang saat dimuat ulang." : "Foto dan lemari tamu hanya ada di tab ini sampai dimuat ulang."}</p>
+      {missing && <div role="alert">Item tidak tersedia. Batalkan perubahan lalu buka lemari lagi.</div>}
       {blocked && <div role="alert">Kategori ini terkunci. Batalkan foto dan lepas kunci di panel Outfit.</div>}
       {photos.error && <div role="alert">{photos.error}</div>}
-      <button className="continue" disabled={saving || photos.pending || blocked} onClick={commit}>{saving ? "Menyimpan…" : existing ? "Pakai di tab ini" : "Simpan ke lemari"}</button>
+      <button className="continue" disabled={saving || photos.pending || blocked || missing} onClick={commit}>{saving ? "Menyimpan…" : photos.editing ? "Simpan perubahan" : existing ? "Pakai di tab ini" : "Simpan ke lemari"}</button>
     </div>
   </>;
 }

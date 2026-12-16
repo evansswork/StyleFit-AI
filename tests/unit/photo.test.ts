@@ -1,3 +1,4 @@
+import { emptyHistory, record, step } from "../../src/features/photo/history";
 import { describe, expect, it } from "vitest";
 import { defaultFit, isolate, readCloth, slotFor, type ClothImage } from "../../src/features/photo/analyze";
 
@@ -57,5 +58,32 @@ describe("local clothing projection", () => {
     fit.backCrop.x = 12;
     expect(fit.frontCrop.x).toBe(0);
     expect(defaultFit({ ...image, segmented: false })).toMatchObject({ width: 100, length: 100 });
+  });
+});
+
+describe("adjustment history", () => {
+  const image = { canvas: { width: 300, height: 350 }, cut: "Tee", torso: .8, segmented: true } as ClothImage;
+  it("groups a drag, redoes it and clears redo after a different choice", () => {
+    const fit = defaultFit(image);
+    const dragged = { ...fit, collar: 12 };
+    const end = { ...fit, collar: 80 };
+    const history = record(record(emptyHistory, fit, dragged, "drag"), dragged, end, "drag");
+    const undo = step(history, end, "undo")!;
+    expect(undo.fit).toBe(fit);
+    expect(step(undo.history, undo.fit, "redo")?.fit).toBe(end);
+    expect(record(undo.history, undo.fit, dragged).future).toHaveLength(0);
+  });
+
+  it("bounds history and drops references on replacing or removing a photo", () => {
+    let fit = defaultFit(image);
+    let history = emptyHistory;
+    for (let i = 1; i <= 25; i++) {
+      const next = { ...fit, collar: i };
+      history = record(history, fit, next);
+      fit = next;
+    }
+    expect(history.past).toHaveLength(20);
+    expect(record(history, fit, { ...fit, front: { ...image } })).toBe(emptyHistory);
+    expect(record(history, { ...fit, back: image }, fit)).toBe(emptyHistory);
   });
 });

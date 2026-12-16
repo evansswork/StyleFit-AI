@@ -124,7 +124,7 @@ export async function mountOutfitScene(canvas: HTMLCanvasElement, onError: () =>
     const fullStudio = view.studio && view.framing === "outfit";
     const targetY = fullStudio ? studioHeight * 0.93 : center * subject.scale.y;
     const halfHeight = fullStudio ? studioHeight
-      : Math.max(height * (view.framing === "outfit" ? Math.max(1, stature) : 1), width / aspect);
+      : Math.max(height * (view.studio ? stature : view.framing === "outfit" ? Math.max(1, stature) : 1), width / aspect);
     camera.left = -halfHeight * aspect;
     camera.right = halfHeight * aspect;
     camera.top = halfHeight;

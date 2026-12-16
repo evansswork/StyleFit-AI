@@ -204,3 +204,7 @@ Cakupan aktif adalah F00 penuh, serta bagian guest/manual F01/F03/F06/F07/F14. U
 - Pilih Casual, Tropis, Kaus putih, tinggi 172 cm, berat 65 kg. Putar ke 352°. Periksa bagian tengah dada dalam **Detail kerah**. Pangkal leher harus tertutup. Ulangi pada 35 dan 150 kg, tampak belakang, model berwajah, lalu Sejuk.
 - Unggah foto kaus, ubah tinggi serta warna kerah. Bandingkan model dasar, kembali ke hasil foto, periksa sudut kamera lalu reset. Coba juga melalui keyboard.
 - Coba foto kemeja dengan deretan kancing kontras. Periksa letak kancing saat mengganti kelonggaran dan skala motif. Matikan kancing 3D bila salah deteksi. Ganti ke kemeja polos dan pastikan kancing tambahan hilang.
+
+## U28 · Koreksi setelah menyimpan
+
+Di Milikku, lepas kaus lalu buka Edit. Ubah tinggi kerah, urungkan, ulangi dan batalkan. Saat dibuka kembali, periksa bahwa nilai sebelumnya utuh. Simpan perubahan dan periksa jumlah item serta status dipakai tetap sama. Periksa Detail celana untuk jeans, lalu coba hapus foto pada pakaian yang dilepas.
