@@ -146,3 +146,9 @@ The projection approximates the photographed surface on one of five existing cut
 The main branch integrates photo fitting from #1 and applies the runway palette, local garment imagery, typography and navigation across studio, stylist, inspiration search, lookbook, account, profile, catalog editing and missing pages. The former drama still, unused Caveat font directory and retired portrait prototype were removed. The catalog retains the original drama as a searchable source and preserves existing URLs.
 
 Local checks passed with Node 24.14.0. Lint, typecheck and the production build passed. The suite passed 10 budget checks, 38 unit tests, 54 Chromium guest cases and four local account cases. WebKit opened the public screens at 1366 and 360 px. U25 covers navigation, layout and garment labels. The signed-in lookbook now checks label bounds for each outfit tile. Local evidence is in test-results. Physical devices and owner acceptance remain untested.
+
+## 16 Desember 2026 · Siluet pakaian dari foto
+
+Kontur depan mengubah bentuk templat pakaian. Pengguna dapat membandingkan bentuk pada sudut yang sama dan mengatur kelenturan kain. Lipatan statis memperkirakan jatuh kain. Lengan yang terbentang pada foto dapat meregangkan detail bahu saat tangan manekin turun.
+
+Lint, pemeriksaan tipe, build, 42 tes unit, 10 pemeriksaan anggaran, 57 tes tamu dan 4 tes akun lulus lokal. Pemeriksaan visual memakai aset contoh di Chromium dan WebKit. Belum ada pembandingan dengan pakaian fisik pengguna atau pengujian pada ponsel fisik.

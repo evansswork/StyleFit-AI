@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { ArrowClockwiseIcon, CameraPlusIcon, UploadSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { changeAccountWardrobe } from "@/server/wardrobe-actions";
+import { fabrics, type Fabric } from "../avatar/drape";
 import { BodyControls } from "../avatar/body-controls";
 import type { Item } from "../styling/engine";
 import { useGuestWardrobe } from "../wardrobe/guest-wardrobe";
@@ -48,7 +49,7 @@ export function PhotoEditor({ owner, wardrobe, blocked, onAdd, fit }: {
   const existing = compatible.find(record => record.id === target);
   const bottom = item.slot === "bottom";
   const cropKey = fit.side === "back" ? "backCrop" : "frontCrop";
-  const settings = { ...fit[cropKey], width: fit.width, length: fit.length };
+  const settings = { ...fit, ...fit[cropKey] };
   const reset = (cut: Cut) => photos.setDraft({ ...defaultFit(fit.front, cut), id: fit.id, back: fit.back, side: fit.side });
   async function commit() {
     if (saving || blocked || photos.pending) return;
@@ -104,21 +105,42 @@ export function PhotoEditor({ owner, wardrobe, blocked, onAdd, fit }: {
         <div className="rail-title"><h3>Bentuk &amp; motif</h3>
           <button className="icon-action" aria-label="Reset bentuk dan motif" onClick={() => reset(fit.cut)}><ArrowClockwiseIcon /></button>
         </div>
+        <div className="switcher drape-compare" role="group" aria-label="Bandingkan bentuk 3D">
+          <button type="button" aria-pressed={!!fit.plain} onClick={() => photos.setDraft({ ...fit, plain: true })}>Model dasar</button>
+          <button type="button" aria-pressed={!fit.plain} onClick={() => photos.setDraft({ ...fit, plain: false })}>Ikuti foto</button>
+        </div>
+        <fieldset className="drape-preset" disabled={fit.plain}>
+          <legend>Karakter kain</legend>
+          <div className="switcher">
+            {(Object.keys(fabrics) as Fabric[]).map(key => <button type="button" key={key}
+              aria-pressed={fit.fabric === key} onClick={() => photos.setDraft({ ...fit, fabric: key })}>{fabrics[key].name}</button>)}
+          </div>
+          <p>{fit.front.contour ? "Bentuk awal mengikuti kontur foto." : "Bentuk awal mengikuti model studio."} Pilih kelenturan bahan untuk memperkirakan jatuh kain.</p>
+        </fieldset>
         {([
+          ["folds", "Intensitas lipatan", 0, 150],
           ["width", "Lebar potongan", 100, bottom ? 135 : 116],
           ["length", "Panjang pakaian", bottom ? 98 : 96, bottom ? 102 : 116],
+          ["flare", bottom ? "Lebar ujung kaki" : "Lebar bawah baju", bottom ? 92 : 96, bottom ? 140 : 118],
+          ...(!bottom ? [
+            ["shoulder", "Lebar bahu", 100, 109],
+            ["waist", "Lebar pinggang", 96, 112],
+            ["curve", "Lengkung bawah", -6, 6],
+            ["sleeve", "Lebar lengan", 100, 125],
+            ["cuff", "Panjang lengan", fit.cut === "Tee" ? 96 : 97, fit.cut === "Tee" ? 145 : 104],
+          ] as const : []),
           ["scale", "Skala motif", 60, 180], ["x", "Geser horizontal", -40, 40], ["y", "Geser vertikal", -40, 40],
         ] as const).map(([key, label, min, max]) => <label key={key} className="fit-range">
           <span>{label}<span aria-hidden="true">{settings[key]}%</span></span>
-          <input type="range" min={min} max={max} value={settings[key]} aria-label={label}
+          <input type="range" disabled={fit.plain && key !== "scale" && key !== "x" && key !== "y"} min={min} max={max} value={settings[key]} aria-label={label}
             onChange={event => {
               const value = Number(event.target.value);
-              photos.setDraft(key === "width" || key === "length"
+              photos.setDraft(key !== "scale" && key !== "x" && key !== "y"
                 ? { ...fit, [key]: value }
                 : { ...fit, [cropKey]: { ...fit[cropKey], [key]: value } });
             }} />
         </label>)}
-        <p>Potongan memakai model serupa. Bentuk dan ukuran bisa berbeda dari aslinya.</p>
+        <p>Pratinjau statis pada potongan serupa. Lipatan dan ukuran asli bisa berbeda.</p>
       </fieldset>
     </section>
     <div className="room-next">

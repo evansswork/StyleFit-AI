@@ -172,3 +172,11 @@ The root client provider holds measurements and the personal handoff in memory. 
 `PhotoProvider` menampung kanvas dan koreksi dalam memori tab, terpisah dari `Item`. Penyimpanan akun hanya meneruskan atribut item biasa. Memasang ulang foto ke item lama hanya mengganti tampilan lokal. Muat ulang dan keluar akun menghapus foto. Pengguna juga dapat membatalkan draft, melepas tekstur, atau menghapus item. Perubahan kategori atau warna di stylist membatalkan tekstur lama.
 
 `photo-material.ts` memproyeksikan dua sisi dari posisi awal mesh. Setiap sisi memiliki skala dan offset sendiri. Sisi belakang membalik sumbu horizontal pada koordinat model agar teks terbaca dari belakang. Warna dasar menangani sisi yang tidak difoto. Perubahan badan dan potongan memakai vertex acuan yang sama agar motif tidak bergeser saat model diputar. Saat mengganti item, tekstur GPU dilepas dan material awal dipulihkan. Tanpa WebGL, foto dapat dilihat di panel 2D. Foto miring, kerah, sambungan lengan dan bagian tertutup bisa berbeda dari barang asli.
+
+## Siluet dan jatuh kain dari foto
+
+`measureContour` membaca 101 baris mask foto setelah latar dipisahkan. Rentang kiri dan kanan mengarahkan proyeksi foto secara terpisah untuk kedua sisi. Median lebar badan, pinggang, ujung baju, lengan terpisah dan kaki menghasilkan proporsi awal dari foto depan. Angka bukan pengukuran sentimeter. Bila latar tidak berhasil dipisahkan, kontrol memakai nilai awal generik.
+
+`drape` menghitung perpindahan vertex secara statis dari koordinat awal. Kerah dan ban pinggang ditahan, sementara kelonggaran, bentuk ujung, panjang, gelombang lipatan dan turunnya kain bervariasi menurut area. Preset bahan mengatur jumlah dan amplitudo lipatan, penurunan dan kekasaran permukaan. Pelebaran horizontal dibatasi agar tidak terlalu dekat dengan tangan. Belum ada solver tumbukan atau pola jahit baru. Posisi berubah bersama proporsi tubuh, normal dihitung kembali pada mesh yang disesuaikan dan atribut normal sumber dipulihkan saat efek dinonaktifkan. Rotasi kamera dan koreksi motif memakai kembali hasil geometri yang sama. Panel atasan bagian dalam yang tertutup jaket tetap menggunakan bentuk khusus layering studio.
+
+Pilihan visual mengikuti masa hidup foto dalam memori tab. Tidak ada perubahan skema, unggahan media atau layanan inferensi.

@@ -30,6 +30,8 @@ Bentangkan satu pakaian di alas polos yang warnanya kontras. Ambil gambar lurus 
 
 **Simpan ke lemari** menambahkan item dan memakaikannya. Untuk item lama, pilih **Terapkan foto ke** dan **Pakai di tab ini**. **Hapus foto** melepas tekstur tanpa menghapus item. Foto dan koreksi visual hilang saat dimuat ulang. Jika masuk akun, data item yang ditambahkan tetap ada. Foto diproses di browser.
 
+Di **Bentuk & motif**, bandingkan **Model dasar** dan **Ikuti foto** dari sudut yang sama. Pilih **Lentur**, **Sedang** atau **Kaku** sesuai bahan yang kamu pegang. Atur intensitas lipatan, bahu, pinggang, lengan, kelengkungan dan lebar bawah baju, atau lebar ujung kaki untuk celana. Tombol reset mengembalikan perkiraan awal. Foto dengan lengan terbentang jauh dari posisi manekin bisa membuat detail bahu meregang.
+
 Pratinjau menggunakan lima potongan 3D yang tersedia. Lipatan, jatuh kain dan ukuran sebenarnya bisa berbeda. Latar ramai, pakaian yang sedang dipakai, foto miring dan bahan transparan dapat menghasilkan motif yang kurang sesuai.
 
 ## Mencoba alur utama

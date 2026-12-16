@@ -51,3 +51,11 @@
   .photo-measures .body-controls { padding: 12px 4px; border-block: 1px solid var(--edge); }
   .photo-editor select { appearance: none; padding-right: 32px; background: var(--well) url("data:image/svg+xml,%3Csvg width='14' height='8' viewBox='0 0 14 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='white'/%3E%3C/svg%3E") no-repeat right 12px center; }
 }
+.drape-preset { margin-bottom: 16px; }
+.drape-preset legend { margin-bottom: 8px; }
+.drape-preset .switcher { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.drape-preset .switcher button { min-height: 44px; }
+.drape-preset p { margin-bottom: 0; }
+.drape-compare { margin-bottom: 14px; }
+.drape-compare button { min-height: 44px; }
+.fit-range:has(:disabled), .drape-preset:disabled { opacity: .58; }

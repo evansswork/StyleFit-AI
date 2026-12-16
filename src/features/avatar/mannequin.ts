@@ -1,3 +1,4 @@
+import { drape } from "./drape";
 import { Float32BufferAttribute, LatheGeometry, Mesh, MeshStandardMaterial, Vector2, type Group } from "three";
 import type { PhotoFit } from "../photo/analyze";
 import { shapeInfluence } from "./measurements";
@@ -70,30 +71,38 @@ export function prepareMannequin(subject: Group) {
     const target = new Float32BufferAttribute(base, 3);
     mesh.geometry.setAttribute("position", target);
     mesh.geometry.setAttribute("clothRest", new Float32BufferAttribute(base, 3));
-    const bottom = part.name === "Denim" || part.name === "Chinos";
-    let last = "";
+    const normals = mesh.geometry.getAttribute("normal");
+    let offsets: Float32Array | undefined;
+    let previousShape = "";
+    let previousBody = NaN;
     deformers.push((amount, fits) => {
       const fit = fits.get(part.name);
-      const width = (fit?.width ?? 100) / 100 - 1;
-      const length = (fit?.length ?? 100) / 100 - 1;
-      const key = [amount, width, length].join("/");
-      if (last === key) return;
-      last = key;
-      for (let i = 0; i < base.length; i += 3) {
-        const x = base[i] + amount * delta[i];
-        const z = base[i + 2] + amount * delta[i + 2];
-        const y = base[i + 1] * scale.y + position.y;
-        // Keep collars, cuffs and waistbands aligned. Ease the displacement
-        // towards the lower section of the torso or each individual leg.
-        const side = x * scale.x + position.x + 0.014;
-        const extent = bottom ? (1.02 - y) / 0.93 : (1.46 - y) / 0.53;
-        const sleeve = bottom ? 1 : Math.min(1, Math.max(0, (0.27 - Math.abs(side)) / 0.07));
-        const blend = Math.min(1, Math.max(0, extent)) * sleeve;
-        const center = bottom ? Math.sign(side) * 0.105 : 0;
-        target.array[i] = x + (side - center) * width * blend / scale.x;
-        target.array[i + 1] = base[i + 1] - blend * length * (bottom ? 0.85 : 0.62) / scale.y;
-        target.array[i + 2] = z + (z + position.z / scale.z) * width * blend * 0.45;
+      const shape = fit ? [fit.cut, fit.width, fit.length, fit.waist, fit.flare, fit.curve,
+        fit.shoulder, fit.sleeve, fit.cuff, fit.fabric, fit.folds].join("/") : "";
+      if (shape === previousShape && amount === previousBody) return;
+      if (shape !== previousShape && fit) {
+        offsets ??= new Float32Array(base.length);
+        const bend = drape(fit);
+        for (let i = 0; i < base.length; i += 3) {
+          bend(base[i] * scale.x + position.x, base[i + 1] * scale.y + position.y,
+            base[i + 2] * scale.z + position.z, offsets, i);
+        }
       }
+      for (let i = 0; i < base.length; i += 3) {
+        target.array[i] = base[i] + amount * delta[i];
+        target.array[i + 1] = base[i + 1];
+        target.array[i + 2] = base[i + 2] + amount * delta[i + 2];
+        if (!fit || !offsets) continue;
+        target.array[i] += offsets[i] * (1 + amount) / scale.x;
+        target.array[i + 1] += offsets[i + 1] / scale.y;
+        target.array[i + 2] += offsets[i + 2] * (1 + amount) / scale.z;
+      }
+      if (fit) {
+        if (!previousShape) mesh.geometry.deleteAttribute("normal");
+        mesh.geometry.computeVertexNormals();
+      } else if (previousShape) mesh.geometry.setAttribute("normal", normals);
+      previousShape = shape;
+      previousBody = amount;
       target.needsUpdate = true;
       mesh.geometry.boundingSphere = null;
     });

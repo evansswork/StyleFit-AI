@@ -1,3 +1,6 @@
+import { measureContour, type Contour } from "./contour";
+import type { Fabric } from "../avatar/drape";
+
 export const cuts = {
   Tee: "Kaus", Shirt: "Kemeja", Outer: "Jaket", Chinos: "Celana", Denim: "Jeans",
 } as const;
@@ -5,22 +8,34 @@ export type Cut = keyof typeof cuts;
 export const slotFor = (cut: Cut) => cut === "Outer" ? "outer" : cut === "Denim" || cut === "Chinos" ? "bottom" : "top";
 export const fileTypes = "image/png,image/jpeg,image/webp";
 export type ClothImage = {
-  canvas: HTMLCanvasElement; color: string; torso: number; cut: Cut; segmented: boolean;
+  canvas: HTMLCanvasElement; contour?: Contour; color: string; torso: number; cut: Cut; segmented: boolean;
 };
 export type Crop = { x: number; y: number; scale: number };
 export const naturalCrop = () => ({ x: 0, y: 0, scale: 100 });
 export type PhotoFit = {
   id: string; front: ClothImage; back?: ClothImage; cut: Cut;
   side: "front" | "back";
+  plain?: boolean; fabric: Fabric; folds: number; shoulder: number; waist: number; flare: number; sleeve: number; cuff: number; curve: number;
   frontCrop: Crop; backCrop: Crop; length: number; width: number;
 };
 
 export function defaultFit(front: ClothImage, cut = front.cut): PhotoFit {
   const aspect = front.canvas.height / (front.torso * front.canvas.width);
   const bottom = slotFor(cut) === "bottom";
+  const contour = front.contour;
+  const bounded = (x: number, min: number, max: number) => Math.round(Math.max(min, Math.min(max, x)));
   const ratio = aspect / (bottom ? 2.35 : 1.3);
   return {
     id: crypto.randomUUID(), front, cut, side: "front", frontCrop: naturalCrop(), backCrop: naturalCrop(),
+    fabric: cut === "Outer" || cut === "Denim" ? "firm" : "regular", folds: 100,
+    shoulder: bounded(100 + ((contour?.shoulder ?? 1.35) - 1.35) * 22, 100, 109),
+    waist: bounded(100 + ((contour?.waist ?? 1) - 1) * 50, 96, 112),
+    flare: bottom ? bounded(100 + ((contour?.leg ?? .8) - .8) * 70, 92, 140)
+      : bounded(100 + ((contour?.hem ?? 1) - 1) * 46, 96, 118),
+    curve: bounded((contour?.curve ?? 0) * 100, -6, 6),
+    sleeve: bounded(100 + ((contour?.sleeve ?? .31) - .31) * 110, 100, 125),
+    cuff: cut === "Tee" ? bounded(100 + ((contour?.shortEnd || .36) - .36) * 180, 96, 132)
+      : !contour?.sleeveEnd ? 100 : bounded(100 + (contour.sleeveEnd - .92) * 35, 97, 104),
     width: front.segmented ? Math.round(100 + Math.min(12, Math.max(0, (1 - ratio) * 40))) : 100,
     length: !front.segmented || bottom ? 100 : Math.round(Math.max(96, Math.min(110, 100 + (ratio - 1) * 30))),
   };
@@ -135,10 +150,11 @@ export async function readCloth(file: File): Promise<ClothImage> {
     ctx.drawImage(bitmap, 0, 0, width, height);
     const image = ctx.getImageData(0, 0, width, height);
     const result = isolate(image.data, width, height);
+    const contour = measureContour(image.data, width, result);
     canvas.width = result.width;
     canvas.height = result.height;
     ctx.putImageData(image, -result.left, -result.top);
-    return { canvas, color: result.color, cut: result.cut, torso: result.torso, segmented: result.segmented };
+    return { canvas, contour, color: result.color, cut: result.cut, torso: result.torso, segmented: result.segmented };
   } finally {
     bitmap.close();
   }

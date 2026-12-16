@@ -192,3 +192,9 @@ Cakupan aktif adalah F00 penuh, serta bagian guest/manual F01/F03/F06/F07/F14. U
 - Dari stylist, buka Lookbook, Akun, admin dan halaman yang tidak ada. Periksa navigasi keyboard, judul halaman, penanda halaman aktif dan lebar konten di desktop serta HP.
 - Coba lemari kosong dan berisi. Ubah gaya dan bandingkan ilustrasi, lalu buka pratinjau manekin. Foto pakaian milik pengguna hanya muncul bila dipilih.
 - Dengan akun uji, simpan satu outfit, periksa label tiap pakaian dalam Lookbook dan simpan umpan balik. Periksa profil dan halaman kelola inspirasi menggunakan akun admin uji.
+
+## U26 · Bentuk dan jatuh kain
+
+- Foto dua kaus dengan motif serupa tetapi lebar bawah berbeda. Periksa siluet pada **Ikuti foto**, lalu bandingkan dengan **Model dasar** dari sudut yang sama.
+- Ubah lebar lengan, bahu, panjang dan pinggang. Ganti antara **Lentur**, **Sedang** dan **Kaku** serta coba intensitas lipatan minimum dan maksimum. Periksa posisi motif, tangan dan ujung baju dari depan, samping serta belakang.
+- Pada celana, coba lebar ujung kaki dan periksa apakah pinggang tetap di tempat. Reset, simpan, lepas lalu kenakan kembali. Periksa juga hasil pada tab dengan WebGL dimatikan. Kontrol 3D hanya bisa dinilai saat manekin aktif.

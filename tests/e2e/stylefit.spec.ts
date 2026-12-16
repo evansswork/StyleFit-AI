@@ -688,3 +688,33 @@ test("shared navigation and garment artwork work on guest routes", async ({ page
   await expect(page.locator(".stage-ruler")).toBeVisible({ timeout: 15000 });
   await page.screenshot({ path: "test-results/studio-" + test.info().project.name + ".png" });
 });
+
+test("photo drape changes silhouette in 3D and survives a comparison and save", async ({ page }) => {
+  await page.goto("/studio");
+  await page.locator('input[type="file"]').setInputFiles(await shirtFile(page));
+  await expect(page.locator(".stage-ruler")).toBeVisible({ timeout: 15000 });
+  const stage = page.locator(".stage-viewport canvas");
+  const control = (name: string) => page.getByRole("button", { name, exact: true });
+  await control("Model dasar").click();
+  const base = await stage.screenshot();
+  await control("Ikuti foto").click();
+  await control("Lentur").click();
+  await page.getByLabel("Lebar bawah baju").press("End");
+  await page.getByLabel("Panjang lengan").press("End");
+  await expect(page.getByLabel("Lebar bawah baju")).toHaveValue("118");
+  await expect.poll(() => printPixels(page)).toBeGreaterThan(80);
+  const shaped = await stage.screenshot();
+  expect(shaped.equals(base)).toBe(false);
+  await control("Putar ke kanan").click();
+  await expect(page.getByText("30°", { exact: true })).toBeVisible();
+  await control("Model dasar").click();
+  await expect(page.getByLabel("Panjang lengan")).toBeDisabled();
+  const side = await stage.screenshot();
+  await control("Ikuti foto").click();
+  await expect(page.getByLabel("Panjang lengan")).toHaveValue("145");
+  await expect(page.getByText("30°", { exact: true })).toBeVisible();
+  expect((await stage.screenshot()).equals(side)).toBe(false);
+  await control("Simpan ke lemari").click();
+  await expect(control("Lepas Kaus dari foto")).toBeVisible();
+  await expect.poll(() => printPixels(page)).toBeGreaterThan(80);
+});
