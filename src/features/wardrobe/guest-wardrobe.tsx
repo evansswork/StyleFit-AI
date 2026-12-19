@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import type { Face } from "../avatar/portrait";
 import type { Trip } from "../styling/packing";
 import type { Item, Selection, Style, Weather } from "../styling/engine";
 import { sampleBody, type Measurements } from "../avatar/measurements";
@@ -12,6 +13,10 @@ const GuestWardrobeContext = createContext<{
   setItems: Setter<Item[]>;
   body: Measurements;
   setBody: Setter<Measurements>;
+  face: Face | null;
+  setFace: Setter<Face | null>;
+  curtains: boolean;
+  setCurtains: Setter<boolean>;
   mannequin: boolean;
   setMannequin: Setter<boolean>;
   trip: Trip | null;
@@ -23,11 +28,13 @@ const GuestWardrobeContext = createContext<{
 export function GuestWardrobeProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<Item[]>([]);
   const [body, setBody] = useState(sampleBody);
+  const [face, setFace] = useState<Face | null>(null);
+  const [curtains, setCurtains] = useState(true);
   const [mannequin, setMannequin] = useState(false);
   const [trip, setTrip] = useState<Trip | null>(null);
   const [studioDraft, setStudioDraft] = useState<StudioDraft | null>(null);
   return <GuestWardrobeContext.Provider value={{
-    items, setItems, body, setBody, mannequin, setMannequin, studioDraft, setStudioDraft, trip, setTrip,
+    face, setFace, curtains, setCurtains, items, setItems, body, setBody, mannequin, setMannequin, studioDraft, setStudioDraft, trip, setTrip,
   }}>{children}</GuestWardrobeContext.Provider>;
 }
 

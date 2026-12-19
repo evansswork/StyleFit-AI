@@ -35,7 +35,7 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
 }) {
   const photos = usePhotos();
   const [isDemo, setIsDemo] = useState(startWithDemo);
-  const { items: guestItems, setItems: setGuestItems, studioDraft, setStudioDraft, setTrip, setBody, setMannequin } = useGuestWardrobe();
+  const { items: guestItems, setItems: setGuestItems, studioDraft, setStudioDraft, setTrip, setFace, setCurtains, setBody, setMannequin } = useGuestWardrobe();
   const [savedItems, setSavedItems] = useState(account?.items ?? []);
   const [pending, setPending] = useState(false);
   const router = useRouter();
@@ -103,6 +103,8 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
       if (result.error) throw new Error("sign-out failed");
       setSavedItems([]);
       photos.clear();
+      setFace(null);
+      setCurtains(true);
       setBody(sampleBody);
       setMannequin(false);
       setStudioDraft(null);

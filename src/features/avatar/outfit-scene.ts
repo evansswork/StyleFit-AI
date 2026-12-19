@@ -1,3 +1,4 @@
+import { portraitLayer } from "./portrait";
 import {
   CanvasTexture, DirectionalLight, Group, HemisphereLight, Mesh,
   MeshBasicMaterial, OrthographicCamera, PlaneGeometry, Scene, WebGLRenderer,
@@ -57,6 +58,15 @@ export async function mountOutfitScene(canvas: HTMLCanvasElement, onError: () =>
   scene.add(subject);
   const mannequin = prepareMannequin(subject);
   const materials = photoMaterials(subject);
+  const setPortrait = portraitLayer(subject);
+  let hair: Group | undefined;
+  let parted = true;
+  void loader.loadAsync("/avatar/curtains.glb").then(({scene}) => {
+    if (signal.aborted) return disposeModel(scene);
+    hair = scene;
+    subject.add(scene);
+    applyView();
+  }).catch(() => { /* Preserve the original textured hair if the accessory fails. */ });
   let photos: Record<string, PhotoFit> = {};
   let adjustments = new Map<string, PhotoFit>();
   const camera = new OrthographicCamera(-2, 2, 2, -2, 0.01, 20);
@@ -114,6 +124,7 @@ export async function mountOutfitScene(canvas: HTMLCanvasElement, onError: () =>
 
     subject.rotation.y = view.rotation * Math.PI / 180;
     const { stature, fullness } = view.body ? silhouette(view.body) : { stature: 1, fullness: 0 };
+    if (hair) hair.visible = parted && !view.mannequin;
     mannequin.apply(Boolean(view.mannequin), fullness, adjustments);
     subject.scale.set(view.width / 100, stature * view.height / 100, view.width / 100);
     const face = view.framing === "face";
@@ -148,6 +159,11 @@ export async function mountOutfitScene(canvas: HTMLCanvasElement, onError: () =>
   }
 
   return {
+    setHead(face: Parameters<typeof setPortrait>[0], curtains: boolean) {
+      parted = curtains;
+      setPortrait(face);
+      applyView();
+    },
     setOutfit(nextItems: Item[], nextPhotos: Record<string, PhotoFit>) {
       photos = nextPhotos;
       items = nextItems;
@@ -193,6 +209,7 @@ export async function mountOutfitScene(canvas: HTMLCanvasElement, onError: () =>
     dispose() {
       observer.disconnect();
       canvas.removeEventListener("webglcontextlost", fail);
+      setPortrait(null);
       materials.dispose();
       mannequin.dispose();
       disposeModel(subject);

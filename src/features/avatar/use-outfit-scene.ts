@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { useGuestWardrobe } from "../wardrobe/guest-wardrobe";
 import { usePhotos } from "../photo/photos";
 import type { Item } from "../styling/engine";
 import type { mountOutfitScene } from "./outfit-scene";
 
 export function useOutfitScene(items: Item[], onFailure: (mode: "fallback") => void) {
+  const { face, curtains } = useGuestWardrobe();
   const { draft, saved } = usePhotos();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [viewer, setViewer] = useState<Awaited<ReturnType<typeof mountOutfitScene>> | null>(null);
@@ -32,5 +34,6 @@ export function useOutfitScene(items: Item[], onFailure: (mode: "fallback") => v
   }, [onFailure]);
 
   useEffect(() => { viewer?.setOutfit(items, draft ? { ...saved, [draft.id]: draft } : saved); }, [viewer, items, draft, saved]);
+  useEffect(() => { viewer?.setHead(face, curtains); }, [viewer, face, curtains]);
   return { canvas, viewer };
 }
