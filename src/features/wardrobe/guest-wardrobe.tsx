@@ -23,7 +23,7 @@ const GuestWardrobeContext = createContext<{
 export function GuestWardrobeProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<Item[]>([]);
   const [body, setBody] = useState(sampleBody);
-  const [mannequin, setMannequin] = useState(true);
+  const [mannequin, setMannequin] = useState(false);
   const [trip, setTrip] = useState<Trip | null>(null);
   const [studioDraft, setStudioDraft] = useState<StudioDraft | null>(null);
   return <GuestWardrobeContext.Provider value={{

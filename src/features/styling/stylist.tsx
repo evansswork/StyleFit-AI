@@ -104,7 +104,7 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
       setSavedItems([]);
       photos.clear();
       setBody(sampleBody);
-      setMannequin(true);
+      setMannequin(false);
       setStudioDraft(null);
       setTrip(null);
       invalidate();

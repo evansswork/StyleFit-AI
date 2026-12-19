@@ -41,7 +41,7 @@ Rekonstruksi otomatis pakaian 3D dari sembarang gambar tetap berada pada jalur r
 
 ## F00 Landing page yang dapat dicoba
 
-Beranda membuka galeri pakaian. Dari sana pengunjung bisa masuk ke ruang pas 3D tanpa login melalui foto atau tombol Studio 3D. Pengunjung dapat mencoba koleksi contoh atau memasukkan pakaian sendiri secara manual. Pengguna bisa memilih manekin atau model berwajah, mengubah tinggi dan berat opsional, lalu memutar dan membandingkan pakaian. Ukuran hanya mengubah perkiraan visual selama tab aktif dan kembali ke contoh saat halaman dimuat ulang. Pakaian dasar pada slot kosong tidak dihitung sebagai isi lemari. Pengguna bisa beralih ke ilustrasi 2D kapan saja.
+Beranda membuka galeri dengan avatar berjaket yang dapat diputar dan diwarnai. Warna demo hanya berlaku di beranda. Studio menampilkan model berwajah saat pertama dibuka. Dari sana pengunjung bisa masuk ke ruang pas 3D tanpa login melalui foto atau tombol Studio 3D. Pengunjung dapat mencoba koleksi contoh atau memasukkan pakaian sendiri secara manual. Pengguna bisa memilih manekin atau model berwajah, mengubah tinggi dan berat opsional, lalu memutar dan membandingkan pakaian. Ukuran hanya mengubah perkiraan visual selama tab aktif dan kembali ke contoh saat halaman dimuat ulang. Pakaian dasar pada slot kosong tidak dihitung sebagai isi lemari. Pengguna bisa beralih ke ilustrasi 2D kapan saja.
 
 | ID | Kriteria penerimaan |
 | --- | --- |

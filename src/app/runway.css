@@ -1,11 +1,11 @@
 .runway {
-  --gutter: clamp(20px, 4vw, 90px);
+  --gutter: clamp(20px, 5vw, 90px);
   --height: max(680px, 100svh);
   height: var(--height);
   overflow: hidden;
   isolation: isolate;
   position: relative;
-  background: radial-gradient(ellipse at 50% 37%, #293958, #0d1323 34%, #050710 69%, #040409);
+  background: radial-gradient(ellipse at 71% 38%, #293958, #0d1323 34%, #050710 69%, #040409);
   color: #f8fafc;
 }
 .runway .silk, .runway::after {
@@ -29,58 +29,73 @@
 .runway button, .open-studio { display: inline-flex; align-items: center; justify-content: center; border-radius: 100px; transition: background-color .25s, color .25s; }
 .open-studio { color: var(--accent); border: 1px solid #a1e6ddb3; min-height: 44px; padding: 0 20px; gap: 10px; font-size: 14px; font-weight: 600; }
 .runway .open-studio:hover, .campaign button:hover, .runway .silk-toggle:hover { background: var(--accent); color: #07151d; }
-.campaign { position: absolute; inset: 0; }
-.showcase {
-  position: absolute; left: 50%; transform: translateX(-50%); top: 9%;
-  width: min(94vw, calc(.665 * var(--height))); aspect-ratio: 1;
+.campaign { position:absolute; inset:12% 2% 10% 45%; isolation:isolate; }
+.orbit { position:absolute; inset:6% 6% 3%; border-radius:50%; border:1px solid #c6f7ff35;
+  background:radial-gradient(ellipse at 50% 35%,#9ac1dc66,transparent 72%); }
+.orbit::before { content:""; position:absolute; inset:6%; border:1px dashed #c6f7ff30; border-radius:50%; }
+.showcase { position:absolute; inset:0; display:grid; place-items:center; }
+.showcase img { object-fit:contain; }
+.showcase canvas { width:min(100%,78svh); aspect-ratio:1; cursor:grab; touch-action:pan-y; }
+.showcase :is(canvas,img) { mask-image:linear-gradient(black 72%,transparent 99%); }
+.showcase span { position:absolute; bottom:3%; color:#e5edf8; font-size:13px; pointer-events:none; }
+.campaign .prev-look,.campaign .next-look,.silk-toggle { width:46px; height:46px; background:#0b132499; border:1px solid #ffffff47; }
+.campaign .prev-look,.campaign .next-look { position:absolute; top:50%; transform:translateY(-50%); }
+.prev-look { left:2%; }
+.next-look { right:2%; }
+.dyes { position:absolute; bottom:10%; left:50%; transform:translateX(-50%); display:flex; background:#050916ce; border:1px solid #ffffff30; border-radius:40px; padding:2px 5px; }
+.dyes button { width:44px; height:44px; }
+.dyes i { width:24px; height:24px; border-radius:50%; border:1px solid #ffffff44; transition:transform .25s; }
+.dyes button:hover i { transform:scale(1.12); }
+.dyes [aria-pressed=true] i { outline:1px solid white; outline-offset:4px; }
+.pitch { position:absolute; left:var(--gutter); top:49%; transform:translateY(-50%); width:43%; }
+.kicker { color:var(--accent); font:600 12px ui-monospace,monospace; letter-spacing:.14em; display:flex; align-items:center; gap:14px; }
+.kicker::before { content:""; width:38px; height:1px; background:currentColor; }
+.pitch h1 { font:900 min(6.8vw,11vh)/1.01 var(--headline); letter-spacing:-.043em; margin:3vh 0; }
+.pitch em { font:italic 1.31em/.92 Georgia,serif; letter-spacing:-.05em; white-space:nowrap; }
+.pitch p { color:#c6cede; font-size:clamp(16px,1.28vw,22px); max-width:40ch; margin:0 0 3.6vh; text-wrap:pretty; }
+.runway .hero-upload { background:var(--accent); color:#06131e; font-size:15px; font-weight:650; gap:10px; min-height:54px; padding:0 25px; }
+.hero-upload:hover { background:var(--accent-hover); transform:translateY(-2px); }
+.explore { display:inline-flex; gap:6px; align-items:center; font-size:14px; min-height:48px; padding:0 15px; }
+.explore:hover { color:var(--accent); }
+.pitch [role=alert] { color:#ffbdbe; font-size:14px; margin-top:8px; }
+.runway footer { bottom:2%; border-top:1px solid #ffffff24; padding-top:1.6vh; color:#bac2d2; font-size:13px; gap:20px; }
+.runway footer div { display:flex; align-items:center; gap:9px; }
+.look-index { margin-right:auto; font-variant-numeric:tabular-nums; }
+.look-index strong,.look-index span { color:white; }
+.look-index i { width:70px; height:2px; background:#ffffff35; }
+.look-index i::after { content:""; display:block; height:100%; width:33.33%; transform:translateX(calc(100% * var(--slide))); background:var(--accent); transition:transform .4s; }
+@keyframes reveal-look { from { opacity:0; translate:0 18px; } to { opacity:1; translate:0 0; } }
+@keyframes spin-look { to { rotate:360deg; } }
+@media (prefers-reduced-motion:no-preference) {
+  .showcase,.pitch > * { animation:reveal-look .62s ease-out backwards; }
+  .pitch h1 { animation-delay:.08s; }
+  .pitch p { animation-delay:.16s; }
+  .pitch button,.explore { animation-delay:.24s; }
+  .orbit::before { animation:spin-look 85s linear infinite; }
+  .runway[data-paused=true] :is(.pitch > *, .showcase) { animation:none; }
+  .runway[data-paused=true] .orbit::before { animation-play-state:paused; }
 }
-.showcase img { object-fit: contain; }
-.showcase canvas { width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
-.showcase canvas:active { cursor: grabbing; }
-.showcase span { position: absolute; top: 77%; left: 50%; transform: translateX(-50%); font-size: 13px; padding: 5px 15px; background: #060914d6; border-radius: 16px; white-space: nowrap; pointer-events: none; }
-.campaign button, .runway .silk-toggle { color: white; background: #08091657; border: 1px solid #edf4ff57; width: 50px; height: 50px; }
-.campaign button { position: absolute; top: 43%; transform: translateY(-50%); font-size: 22px; }
-.prev-look { left: max(var(--gutter), 50% - var(--height) * .51); }
-.next-look { right: max(var(--gutter), 50% - var(--height) * .51); }
-.pitch { position: absolute; inset: 64.5% 0 auto; text-align: center; pointer-events: none; }
-.pitch h1 {
-  position: relative; display: inline-block; color: #fff; text-indent: -.05em;
-  font: 900 min(10.8vw, calc(var(--height) * .121))/.95 Unbounded, sans-serif;
-  transform: scaleX(1.12); letter-spacing: -.018em; text-shadow: 0 3px 30px #070e1c55;
+@media (prefers-reduced-motion:reduce) { .runway .silk-toggle { display:none; } }
+@media (max-width:800px),(max-aspect-ratio:4/5) {
+  .runway { --height:max(820px,100svh); }
+  .runway header { top:15px; flex-wrap:wrap; }
+  .runway nav { position:static; transform:none; width:100%; justify-content:space-between; order:3; margin-top:4px; }
+  .runway .wordmark { font-size:15px; }
+  .runway .open-studio { padding:0 13px; }
+  .campaign { inset:103px 0 auto; height:calc(var(--height) * .42); }
+  .showcase canvas { width:min(100%,calc(var(--height) * .42)); }
+  .orbit { inset:4% 12%; }
+  .pitch { top:56%; width:auto; right:var(--gutter); text-align:center; transform:none; }
+  .kicker,.pitch br:first-of-type { display:none; }
+  .pitch h1 { font-size:min(9vw,6vh); margin:0 0 14px; }
+  .pitch h1 { word-spacing:.08em; }
+  .pitch p { font-size:15px; margin:0 auto 18px; max-width:36ch; }
+  .pitch .hero-upload { width:min(100%,340px); min-height:48px; }
+  .explore { display:flex; justify-content:center; }
+  .runway footer { font-size:11px; gap:8px; }
+  .look-index i { width:32px; }
+  .look-index span { display:none; }
+  .runway footer div { gap:5px; }
+  .dyes { bottom:12%; }
 }
-.pitch sup { position: absolute; top: 18%; left: 102%; color: var(--accent); font-size: .16em; letter-spacing: -.05em; }
-.pitch p { font-size: clamp(16px, 2.05svh, 22px); color: #e0e4ee; letter-spacing: -.015em; margin: 1.1svh 0 2.6svh; }
-.runway .hero-upload { font-size: 15px; font-weight: 650; min-height: 52px; padding: 0 28px; gap: 11px; background: var(--accent); color: #0b1520; pointer-events: auto; }
-.runway .hero-upload:hover { background: var(--accent-hover); }
-.pitch [role=alert] { font-size: 14px; color: #ffcac2; margin: 8px auto; max-width: 90vw; }
-.runway footer { bottom: 3%; color: #bac2d2; font-size: 13px; gap: 20px; }
-.runway footer div { display: flex; align-items: center; gap: 9px; }
-.runway footer strong { color: white; }
-.look-index { margin-right: auto; font-variant-numeric: tabular-nums; }
-.look-index i { width: 78px; height: 2px; background: #ffffff35; }
-.look-index i::after { content: ""; display: block; height: 100%; width: 33.33%; transform: translateX(calc(100% * var(--slide))); background: var(--accent); transition: transform .3s; }
-.look-index span { margin-left: 14px; color: white; }
-.runway .silk-toggle { width: 44px; height: 44px; }
-@media (prefers-reduced-motion: reduce) { .runway .silk-toggle { display: none; } }
-@media (max-aspect-ratio: 4/5), (max-width: 700px) {
-  .runway header { flex-wrap: wrap; }
-  .runway nav { position: static; transform: none; width: 100%; justify-content: center; order: 3; margin-top: 6px; }
-  .runway .wordmark { font-size: 16px; }
-  .runway .open-studio { padding: 0 14px; }
-  .showcase { top: 41%; transform: translate(-50%, -50%); width: min(96vw, calc(.53 * var(--height))); }
-  .campaign button { width: 44px; height: 44px; top: 57%; }
-  .prev-look { left: var(--gutter); }
-  .next-look { right: var(--gutter); }
-  .pitch { top: 64%; }
-  .pitch h1 { font-size: 12.5vw; transform: scaleX(1.02); }
-  .pitch p { font-size: 15px; margin: 1.7svh 0 2.7svh; }
-  .pitch [role=alert] { font-size: 12px; }
-  .runway footer { gap: 10px; bottom: 2%; font-size: 12px; }
-  .look-index span { display: none; }
-  .look-index i { width: 34px; }
-  .runway footer div { gap: 5px; }
-}
-@media (max-width: 365px) {
-  .runway footer div:nth-child(2) { font-size: 11px; }
-  .runway .wordmark { gap: 4px; }
-}
+.campaign:has(canvas[hidden]) .dyes { display:none; }

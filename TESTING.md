@@ -215,3 +215,7 @@ Di Milikku, lepas kaus lalu buka Edit. Ubah tinggi kerah, urungkan, ulangi dan b
 2. Buat dua kegiatan dengan urutan tanggal terbalik. Pakai tiga item yang sama. Pastikan urutan benar, tiga item unik, lalu tambah satu cadangan dan periksa total empat. Ubah jumlah setelah mencentang dan periksa centang dilepas.
 3. Edit kegiatan, pakai ulang outfit untuk kegiatan berbeda, uji pratinjau 3D lalu cetak. Kembali dari stylist dan periksa centang. Hapus item dari lemari dan periksa peringatan di jadwal. Muat ulang untuk memeriksa penghapusan rencana.
 4. Sebagai pengguna akun, bawa outfit dari Lookbook. Pastikan setiap ID masih tersedia dan cocok. Informasi musiman otomatis U17 belum tersedia.
+
+## U29 · Galeri avatar
+
+Pilih warna jaket setelah memutar model. Periksa bahwa sudut bertahan, lalu buka kemeja, sneaker dan kembali ke jaket. Periksa jeda dan reduced motion. Unggah kaus dari beranda dan pastikan model berwajah muncul di studio. Ganti ke manekin tanpa mengubah pakaian.

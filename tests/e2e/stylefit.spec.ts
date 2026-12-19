@@ -490,8 +490,8 @@ test("studio adjusts the mannequin, wears personal pieces and hands off only the
   await expect(page.locator(".stage-ruler")).toHaveText("158 cm");
   await expect.poll(async () => (await avatar.screenshot()).equals(heavier)).toBe(false);
   const shorter = await avatar.screenshot();
-  await page.getByRole("button", { name: "Model", exact: true }).press("Enter");
-  await expect(avatar).toHaveAccessibleName(/Model 3D/);
+  await page.getByRole("button", { name: "Manekin", exact: true }).press("Enter");
+  await expect(avatar).toHaveAccessibleName(/Manekin 3D/);
   await expect.poll(async () => (await avatar.screenshot()).equals(shorter)).toBe(false);
   await page.getByRole("button", { name: "Putar ke kanan" }).click();
   await expect(page.getByText("42°", { exact: true })).toBeVisible();
@@ -594,6 +594,13 @@ test("campaign previews turn with the keyboard and lead to the studio", async ({
     await page.getByRole("button", { name: "Jeda animasi" }).click();
     await expect(page.locator(".silk")).toHaveAttribute("data-paused", "true");
   } else await expect(page.locator(".silk-toggle")).toBeHidden();
+  const jacket = page.locator(".showcase canvas");
+  await expect(jacket).toBeVisible({ timeout: 15000 });
+  const sand = await jacket.screenshot();
+  const navy = page.getByRole("button", { name: "Biru malam" });
+  await navy.click();
+  await expect(navy).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(async () => (await jacket.screenshot()).equals(sand)).toBe(false);
   await page.screenshot({ path: `test-results/landing-${test.info().project.name}.png` });
   const next = page.getByRole("button", { name: "Tampilan berikutnya" });
   await next.click();
@@ -606,7 +613,8 @@ test("campaign previews turn with the keyboard and lead to the studio", async ({
   await expect(piece).toHaveAccessibleName(/Sneaker 3D/);
   await expect(piece).toBeVisible({ timeout: 15000 });
   await next.click();
-  await expect(page.getByRole("img", { name: "Jaket angin" })).toBeVisible();
+  await expect(piece).toHaveAccessibleName(/Jaket angin 3D/);
+  await expect(navy).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("link", { name: "Studio 3D" }).click();
   await expect(page.getByRole("button", { name: "Unggah foto baju" })).toBeVisible();
 });

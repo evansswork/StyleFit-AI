@@ -2,9 +2,9 @@
 
 ## Arah visual
 
-Beranda menampilkan satu pakaian besar dengan judul StyleFit berhuruf Unbounded di depannya. Label AI dan tindakan utama memakai mint. Latar kain biru malam bereaksi terhadap gerak penunjuk. Sediakan jeda dan hormati reduced motion. Jaket adalah gambar editorial statis. Kemeja dan sneaker bisa diputar dengan sentuhan, mouse dan tombol panah. Tampilkan gambar lokal jika 3D tidak tersedia.
+Beranda memasangkan judul editorial Unbounded dan Georgia dengan model berjaket di panggung kain biru malam. Tiga pilihan warna memperbarui jaket tanpa mengubah rotasi. Di HP, model berada di atas judul. Jaket, kemeja dan sneaker dapat diputar dengan sentuhan, mouse atau tombol panah. Hormati jeda dan reduced motion. Jika WebGL tidak tersedia, tampilkan gambar lokal dan sembunyikan pilihan warna.
 
-Di studio, manekin putih menonjol di atas panggung biru keabuan dengan garis lantai dan penanda tinggi. Panel biru gelap memakai warna #101521, teks terang, tipografi sistem, serta aksen #A1E6DD untuk pilihan dan tindakan utama. Tombol terpilih juga memiliki tanda centang atau status aksesibel. Gunakan bahasa Indonesia yang singkat dan tidak menghakimi bentuk tubuh.
+Di studio, model berwajah tampil lebih dahulu dengan opsi manekin putih di atas panggung biru keabuan dengan garis lantai dan penanda tinggi. Panel biru gelap memakai warna #101521, teks terang, tipografi sistem, serta aksen #A1E6DD untuk pilihan dan tindakan utama. Tombol terpilih juga memiliki tanda centang atau status aksesibel. Gunakan bahasa Indonesia yang singkat dan tidak menghakimi bentuk tubuh.
 
 Semua halaman memakai latar biru malam, aksen mint, judul Unbounded dan render pakaian studio. Pada HP, ikon navigasi tetap disertai teks. Halaman akun menampilkan jaket editorial. Panggung model memakai pencahayaan terpusat dan alas elips. Gerak mengikuti preferensi reduced motion.
 
