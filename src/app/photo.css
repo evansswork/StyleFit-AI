@@ -70,3 +70,5 @@
 @media (max-width: 380px) {
   .rack-actions button:first-child svg { display: none; }
 }
+.drape-preset label { display: grid; gap: 5px; margin-block: 12px; }
+.drape-preset select { width: 100%; min-height: 44px; }

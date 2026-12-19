@@ -1,3 +1,4 @@
+import { garmentSize } from "./garment-size";
 import type { PhotoFit } from "../photo/analyze";
 
 export const fabrics = {
@@ -15,19 +16,19 @@ function fade(t: number) {
 
 // This is a static drape approximation on the studio's standing pose. Use
 // rest coordinates in metres so changing body size never moves a seam.
-export function drape(fit: PhotoFit) {
+export function drape(fit: PhotoFit, size = garmentSize(fit)) {
   const cloth = fabrics[fit.fabric];
   const pants = fit.cut === "Denim" || fit.cut === "Chinos";
   const tee = fit.cut === "Tee";
-  const ease = fit.width / 100 - 1;
-  const length = fit.length / 100 - 1;
+  const ease = (fit.flatWidth ? 0 : fit.width / 100 - 1) + size.ease;
+  const length = fit.totalLength ? 0 : fit.length / 100 - 1;
   const flare = fit.flare / 100 - 1;
-  const waist = fit.waist / 100 - 1;
+  const waist = fit.waist / 100 - 1 + size.scanWaist;
   const shoulder = fit.shoulder / 100 - 1;
   const sleeve = fit.sleeve / 100 - 1;
   const cuff = fit.cuff / 100 - 1;
   const curve = fit.curve / 100;
-  const fall = fit.folds / 100;
+  const fall = fit.folds / 100 * Math.max(.2, 1-3*size.tight);
   return (x: number, y: number, z: number, out: Float32Array, i: number) => {
     const side = x + .014;
     const sign = Math.sign(side);
@@ -62,13 +63,15 @@ export function drape(fit: PhotoFit) {
     const dz = localZ * (expand * .74 + excess * .35) + Math.cos(angle) * fold;
     const edge = fade(radius / .19);
     const drop = pants ? 0 : lower * (cloth.drop * (.5 + .5 * fall) + curve * .55 * (1 - edge));
-    const dy = length * t * (pants ? .83 : .58) + drop + .43 * fold * lower;
+    // Tension lifts the hem and reduces the free-hanging section.
+    const lift = Math.min(.032,size.tight*.14)*lower;
+    const dy = (size.length + length * (pants ? .83 : .58)) * t - lift + drop + .43 * fold * lower;
     const seam = pants ? 0 : shoulder * fade((radius - .075) / .12) * (1 - fade(armT / .76));
     const armAxis = .196 + .073 * fade(armT);
     const armDepth = .01 + .047 * armT;
     const elbow = Math.sin(Math.PI * armT) ** 2;
     const gather = fall * cloth.amplitude * .47 * Math.sin(armT * 28 + z * 18) * elbow;
-    const fullness = sleeve * fade(armT * 2) + gather / .066;
+    const fullness = (sleeve + size.ease*.38) * fade(armT * 2) + gather / .066;
     out[i] = side * seam + panel * dx + arm * ((side - sign * armAxis) * fullness + sign * Math.max(0, sleeve) * .023 * armT);
     out[i + 1] = -.055 * seam - panel * dy - arm * (cuff * armT * (tee ? .21 : .54) + .35 * gather);
     out[i + 2] = panel * dz + arm * (z - armDepth) * fullness;

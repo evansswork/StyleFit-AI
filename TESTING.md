@@ -243,3 +243,7 @@ Pilih warna belah tengah sebelum mengunggah foto. Ubah cahaya dari −1 ke +1 EV
 ## U32 · Pindai tubuh (belum diuji)
 
 Coba foto depan utuh di desktop dan HP. Periksa bahu, pinggang, pinggul dan posisi lutut saat memutar model dan berganti pakaian. Koreksi slider, pindah ke stylist, pulihkan hasil lalu hapus. Tinggi dan berat harus tetap ada. Coba foto ramai, terpotong, miring, siluet menyatu, foto rusak dan kegagalan unduh model. Kegagalan dan pembatalan tidak boleh menimpa hasil sebelumnya. Reset saat memuat lalu periksa bahwa foto tidak dikirim dan hasil lama tidak muncul kembali.
+
+### U30 · Ukuran pakaian dan tubuh
+
+Pilih lebar datar 51 cm dan panjang 68 cm, lalu bandingkan rayon, jersey dan denim. Ubah proporsi tubuh, bandingkan kelim, pinggang dan lipatan. Pastikan ukuran tetap saat disimpan dan dibuka ulang di tab ini. Kembali ke ukuran dari foto untuk mengaktifkan slider relatif.

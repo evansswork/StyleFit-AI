@@ -629,7 +629,7 @@ test("local front and reverse photos project onto the mannequin without network 
   await page.getByRole("button", { name: "Unggah foto baju" }).click();
   await (await chooser).setFiles({ name: "bad.png", mimeType: "image/png", buffer: Buffer.from("<svg/>") });
   await expect(page.locator(".pitch").getByRole("alert")).toContainText("JPG");
-  await page.locator('input[type="file"]').setInputFiles(await shirtFile(page));
+  await page.locator('input[type="file"][aria-label]').setInputFiles(await shirtFile(page));
   await expect(page).toHaveURL(/\/studio$/);
   await expect(page.getByLabel("Potongan 3D")).toHaveValue("Tee");
   await expect(page.locator(".stage-ruler")).toBeVisible({ timeout: 15000 });
@@ -641,7 +641,7 @@ test("local front and reverse photos project onto the mannequin without network 
     await page.locator(".photo-measures summary").click();
   }
   await page.getByLabel("Geser horizontal").press("ArrowRight");
-  await page.locator('input[type="file"]').last().setInputFiles(await shirtFile(page, true));
+  await page.locator('input[type="file"][aria-label]').last().setInputFiles(await shirtFile(page, true));
   await expect(page.getByText("180°", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Geser horizontal")).toHaveValue("0");
   await expect.poll(() => printPixels(page, true)).toBeGreaterThan(80);
@@ -657,7 +657,7 @@ test("local front and reverse photos project onto the mannequin without network 
   await expect(page.getByRole("img", { name: "Ilustrasi Seragam SF" }).first()).toBeVisible();
   await expect.poll(() => printPixels(page)).toBe(0);
   await expect(page.getByRole("button", { name: "Lepas Seragam SF" })).toBeVisible();
-  await page.locator('input[type="file"]').setInputFiles(await shirtFile(page));
+  await page.locator('input[type="file"][aria-label]').setInputFiles(await shirtFile(page));
   await page.getByLabel("Terapkan foto ke").selectOption({ label: "Seragam SF" });
   await page.getByRole("button", { name: "Pakai di tab ini" }).click();
   await expect(page.getByRole("button", { name: "Milikku (1)" })).toBeVisible();
@@ -668,7 +668,7 @@ test("local front and reverse photos project onto the mannequin without network 
 
 test("photo fitting survives 3D loss, change of cut and cancellation", async ({ page }) => {
   await page.goto("/studio");
-  await page.locator('input[type="file"]').setInputFiles("public/demo/windbreaker.webp");
+  await page.locator('input[type="file"][aria-label]').setInputFiles("public/demo/windbreaker.webp");
   await page.getByLabel("Potongan 3D").selectOption("Outer");
   await expect(page.locator(".stage-ruler")).toBeVisible({ timeout: 15000 });
   await page.locator(".stage-viewport canvas").evaluate(canvas => canvas.dispatchEvent(new Event("webglcontextlost")));
@@ -699,13 +699,18 @@ test("shared navigation and garment artwork work on guest routes", async ({ page
 
 test("photo drape changes silhouette in 3D and survives a comparison and save", async ({ page }) => {
   await page.goto("/studio");
-  await page.locator('input[type="file"]').setInputFiles(await shirtFile(page));
+  await page.locator('input[type="file"][aria-label]').setInputFiles(await shirtFile(page));
   await expect(page.locator(".stage-ruler")).toBeVisible({ timeout: 15000 });
   const stage = page.locator(".stage-viewport canvas");
   const control = (name: string) => page.getByRole("button", { name, exact: true });
   await control("Model dasar").click();
   const base = await stage.screenshot();
   await control("Ikuti foto").click();
+  await page.getByLabel("Lebar dada datar (cm)").selectOption("57");
+  await page.getByLabel("Panjang total (cm)").selectOption("72");
+  await page.getByLabel("Jenis bahan").selectOption("rayon");
+  await expect(control("Lentur")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel("Lebar potongan", { exact: true })).toBeDisabled();
   await control("Lentur").click();
   await page.getByLabel("Lebar bawah baju").press("End");
   await page.getByLabel("Panjang lengan").press("End");
@@ -729,7 +734,7 @@ test("photo drape changes silhouette in 3D and survives a comparison and save", 
 
 test("close-up keeps the viewing angle and shows the uploaded tee binding", async ({ page }) => {
   await page.goto("/studio");
-  await page.locator('input[type="file"]').setInputFiles(await shirtFile(page));
+  await page.locator('input[type="file"][aria-label]').setInputFiles(await shirtFile(page));
   await expect(page.locator(".stage-ruler")).toBeVisible({ timeout: 15000 });
   const stage = page.locator(".stage-viewport canvas");
   await page.getByRole("button", { name: "Detail kerah" }).press("Enter");
@@ -755,7 +760,7 @@ test("close-up keeps the viewing angle and shows the uploaded tee binding", asyn
 test("saved photo can be corrected, canceled and reopened without creating or equipping another item", async ({ page }) => {
   await page.goto("/studio");
   const button = (name: string) => page.getByRole("button", { name, exact: true });
-  await page.locator('input[type="file"]').setInputFiles(await shirtFile(page));
+  await page.locator('input[type="file"][aria-label]').setInputFiles(await shirtFile(page));
   await expect(page.locator(".stage-ruler")).toBeVisible({ timeout: 15000 });
   const collar = page.getByLabel("Tinggi kerah");
   await collar.press("End");

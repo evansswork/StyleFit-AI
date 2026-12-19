@@ -212,3 +212,7 @@ Masker lokal dari kontur MediaPipe memisahkan kulit, mata dan detail alis serta 
 MediaPipe Pose Landmarker Lite float16 versi 1 memakai runtime WASM yang sama dengan wajah. Aset diambil saat instalasi dan diperiksa dengan SHA-256. Saat pemindaian, browser mendeteksi hingga dua pose dan menerima satu subjek. Lebar bahu berasal dari jarak landmark. Lebar pinggang dan pinggul memakai median sembilan irisan mask segmentasi di sekitar sumbu tubuh. Posisi pinggul terhadap tinggi siluet memperkirakan proporsi kaki. Rasio acuan adalah heuristik model, belum dikalibrasi terhadap pengukuran fisik.
 
 Hasil awal dan koreksi disimpan di konteks tab. Foto dan mask tidak dikirim atau disimpan di database. Deformasi melintang dibatasi ±18% dan pergeseran panggul ±5% tinggi model. Kedalaman tetap memakai parameter manual. Pakaian dan tubuh memakai koordinat asal yang sama agar koreksi tidak menumpuk.
+
+### Jatuh kain berdasarkan ukuran
+
+Ukuran datar opsional menggantikan slider lebar dan panjang. Selisih dari templat, tinggi, proporsi hasil pindai dan berat manual mengatur kelonggaran, lipatan dan posisi kelim. Solver vertikal memakai posisi setelah deformasi tubuh. Preset bahan menggunakan beban dan kelenturan relatif. Ini simulasi pose statis tanpa tumbukan penuh atau kalibrasi ukuran pabrik.

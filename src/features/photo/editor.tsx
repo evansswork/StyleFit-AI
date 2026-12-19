@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import { ArrowClockwiseIcon, ArrowBendUpLeftIcon, ArrowBendUpRightIcon, CameraPlusIcon, UploadSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { changeAccountWardrobe } from "@/server/wardrobe-actions";
 import { fabrics, type Fabric } from "../avatar/drape";
+import { garmentSize, textiles, type Textile } from "../avatar/garment-size";
+import { silhouette } from "../avatar/measurements";
 import { BodyControls } from "../avatar/body-controls";
 import type { Item } from "../styling/engine";
 import { useGuestWardrobe } from "../wardrobe/guest-wardrobe";
@@ -40,7 +42,9 @@ export function PhotoEditor({ owner, wardrobe, blocked, onAdd, fit }: {
   owner: string | null; wardrobe: Item[]; blocked: boolean; fit: PhotoFit; onAdd: (item: Item, saved?: Item[]) => void;
 }) {
   const photos = usePhotos();
-  const { setItems } = useGuestWardrobe();
+  const { setItems, body } = useGuestWardrobe();
+  const { fullness, stature } = silhouette(body);
+  const size = garmentSize(fit, fullness, body.scan, stature);
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
   const item = fittingItem(fit);
@@ -123,10 +127,31 @@ export function PhotoEditor({ owner, wardrobe, blocked, onAdd, fit }: {
           <button type="button" aria-pressed={!fit.plain} onClick={() => photos.change({ ...fit, plain: false })}>Ikuti foto</button>
         </div>
         <fieldset className="drape-preset" disabled={fit.plain}>
-          <legend>Karakter kain</legend>
+          <legend>Ukuran &amp; karakter kain</legend>
+          <p>Ukur saat pakaian dibentangkan. {bottom ? "Ukur pinggang dari sisi ke sisi dan panjang dari ban pinggang ke ujung kaki." : "Ukur lebar dari ketiak ke ketiak dan panjang dari bahu ke kelim."}</p>
+          {(["flatWidth","totalLength"] as const).map(field => {
+            const width = field === "flatWidth";
+            const min = width ? (bottom ? 25 : 30) : (bottom ? 75 : 40);
+            const max = width ? 85 : 125;
+            return <label key={field}>{width ? (bottom ? "Lebar ban pinggang" : "Lebar dada datar") : "Panjang total"} (cm)
+              <select value={fit[field] ?? ""} onChange={event =>
+                photos.change({ ...fit, [field]: Number(event.target.value) || undefined })}>
+                <option value="">Ikuti bentuk foto</option>
+                {Array.from({length: max-min+1}, (_,i) => <option key={i} value={min+i}>{min+i} cm</option>)}
+              </select>
+            </label>;
+          })}
+          <label>Jenis bahan<select value={fit.textile ?? ""} onChange={event => {
+            const textile = event.target.value as Textile | "";
+            photos.change({ ...fit, textile: textile || undefined, fabric: textile ? textiles[textile].fabric : fit.fabric });
+          }}>
+            <option value="">Atur sendiri</option>
+            {Object.entries(textiles).map(([key,value]) => <option key={key} value={key}>{value.name}</option>)}
+          </select></label>
+          {fit.flatWidth && <p role="status">Perkiraan pada tubuh ini · {size.gap < -.06 ? "lebih ketat" : size.gap > .08 ? "lebih longgar" : "mendekati potongan dasar"}. Simulasi dibatasi oleh model 3D.</p>}
           <div className="switcher">
             {(Object.keys(fabrics) as Fabric[]).map(key => <button type="button" key={key}
-              aria-pressed={fit.fabric === key} onClick={() => photos.change({ ...fit, fabric: key })}>{fabrics[key].name}</button>)}
+              aria-pressed={fit.fabric === key} onClick={() => photos.change({ ...fit, fabric: key, textile: undefined })}>{fabrics[key].name}</button>)}
           </div>
           <p>{fit.front.contour ? "Bentuk awal mengikuti kontur foto." : "Bentuk awal mengikuti model studio."} Pilih kelenturan bahan untuk memperkirakan jatuh kain.</p>
         </fieldset>
@@ -155,8 +180,8 @@ export function PhotoEditor({ owner, wardrobe, blocked, onAdd, fit }: {
           ] as const : []),
           ["scale", "Skala motif", 60, 180], ["x", "Geser horizontal", -40, 40], ["y", "Geser vertikal", -40, 40],
         ] as const).map(([key, label, min, max]) => <label key={key} className="fit-range">
-          <span>{label}<span aria-hidden="true">{settings[key]}%</span></span>
-          <input type="range" disabled={fit.plain && key !== "scale" && key !== "x" && key !== "y"} min={min} max={max} value={settings[key]} aria-label={label}
+          <span>{label}<span aria-hidden="true">{key === "width" && fit.flatWidth ? fit.flatWidth+" cm" : key === "length" && fit.totalLength ? fit.totalLength+" cm" : settings[key]+"%"}</span></span>
+          <input type="range" disabled={(fit.plain && key !== "scale" && key !== "x" && key !== "y") || (key === "width" && !!fit.flatWidth) || (key === "length" && !!fit.totalLength)} min={min} max={max} value={settings[key]} aria-label={label}
             onPointerDown={() => gesture.current++} onKeyDown={() => gesture.current++}
             onChange={event => {
               const value = Number(event.target.value);

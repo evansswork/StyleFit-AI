@@ -34,16 +34,16 @@ export function gravityMesh(rest: Float32Array, triangles: ArrayLike<number>, pa
   const lengths = new Float32Array(edges.length / 2);
   const horizontal = new Float32Array(lengths.length);
   const vertical = new Float32Array(lengths.length);
-  return (offset: Float32Array, fabric: Fabric, fullness: number) => {
+  return (offset: Float32Array, fabric: Fabric, fullness: number, loadScale = 1, fitted = rest) => {
     const soft = fabric === "fluid" ? 1 : fabric === "regular" ? .62 : .28;
     const tension = 1 - .48 * soft;
-    const load = (pants ? .46 : 1) * soft / (1 + Math.max(0, fullness));
+    const load = (pants ? .46 : 1) * soft * loadScale / (1 + Math.max(0, fullness));
     fall.fill(0);
     for (let e = 0; e < lengths.length; e++) {
       const a = nodes[edges[2 * e]], b = nodes[edges[2 * e + 1]];
-      const x = rest[a] + offset[a] - rest[b] - offset[b];
-      const z = rest[a + 2] + offset[a + 2] - rest[b + 2] - offset[b + 2];
-      const y = rest[a + 1] + offset[a + 1] - rest[b + 1] - offset[b + 1];
+      const x = fitted[a] + offset[a] - fitted[b] - offset[b];
+      const z = fitted[a + 2] + offset[a + 2] - fitted[b + 2] - offset[b + 2];
+      const y = fitted[a + 1] + offset[a + 1] - fitted[b + 1] - offset[b + 1];
       horizontal[e] = x * x + z * z;
       vertical[e] = y;
       lengths[e] = Math.sqrt(horizontal[e] + y * y);

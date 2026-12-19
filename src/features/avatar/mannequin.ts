@@ -1,3 +1,4 @@
+import { garmentSize } from "./garment-size";
 import { gravityMesh } from "./settle";
 import { placket } from "./buttons";
 import { chestEase, neckband, tuckNeck } from "./collar";
@@ -38,6 +39,7 @@ export function prepareMannequin(subject: Group) {
   const porcelain = new MeshStandardMaterial({ color: 0xeeeef0, roughness: 0.46 });
   const skins: Array<{ mesh: Mesh; original: Mesh["material"] }> = [];
   let scan: Proportions | undefined;
+  let stature = 1;
   let changed = false;
   const deformers: Array<(amount: number, fits: Map<string, PhotoFit>) => void> = [];
   for (const part of subject.children) {
@@ -102,6 +104,7 @@ export function prepareMannequin(subject: Group) {
     mesh.geometry.setAttribute("clothRest", new Float32BufferAttribute(base, 3));
     const normals = mesh.geometry.getAttribute("normal");
     let settle: ReturnType<typeof gravityMesh> | undefined;
+    let fitted: Float32Array | undefined;
     let offsets: Float32Array | undefined;
     let recalculated = false;
     let previousShape = "";
@@ -109,19 +112,9 @@ export function prepareMannequin(subject: Group) {
     deformers.push((amount, fits) => {
       const fit = fits.get(part.name);
       const shape = fit ? [fit.cut, fit.width, fit.length, fit.waist, fit.flare, fit.curve,
-        fit.shoulder, fit.sleeve, fit.cuff, fit.fabric, fit.folds].join("/") : "";
+        fit.shoulder, fit.sleeve, fit.cuff, fit.fabric, fit.folds, fit.textile, fit.flatWidth, fit.totalLength].join("/") : "";
       if (!changed && shape === previousShape && amount === previousBody) return;
-      if (fit) {
-        offsets ??= new Float32Array(base.length);
-        const bend = drape(fit);
-        for (let i = 0; i < base.length; i += 3) {
-          bend(rest[i], rest[i + 1], rest[i + 2], offsets, i);
-        }
-        if (mesh.geometry.index) {
-          settle ??= gravityMesh(rest, mesh.geometry.index.array, fit.cut === "Denim" || fit.cut === "Chinos");
-          settle(offsets, fit.fabric, amount);
-        }
-      }
+      if (fit) fitted ??= new Float32Array(base.length);
       for (let i = 0; i < base.length; i += 3) {
         target.array[i] = base[i] + amount * delta[i];
         target.array[i + 1] = base[i + 1];
@@ -147,10 +140,30 @@ export function prepareMannequin(subject: Group) {
             target.array[i+1] += .0178*scan.legs*band(.13,.94)*(1-band(.94,1.45))/scale.y;
           }
         }
-        if (!fit || !offsets) continue;
-        target.array[i] += offsets[i] * (1 + amount) / scale.x;
-        target.array[i + 1] += offsets[i + 1] / scale.y;
-        target.array[i + 2] += offsets[i + 2] * (1 + amount) / scale.z;
+        if (fit && fitted) {
+          fitted[i] = target.array[i]*scale.x+position.x;
+          fitted[i+1] = target.array[i+1]*scale.y+position.y;
+          fitted[i+2] = target.array[i+2]*scale.z+position.z;
+        }
+      }
+      if (fit && fitted) {
+        offsets ??= new Float32Array(base.length);
+        const size = garmentSize(fit, amount, scan, stature);
+        const bend = drape(fit, size);
+        for (let i=0; i<base.length; i+=3) {
+          bend(rest[i], rest[i+1], rest[i+2], offsets, i);
+          offsets[i] *= 1 + amount;
+          offsets[i+2] *= 1 + amount;
+        }
+        if (mesh.geometry.index) {
+          settle ??= gravityMesh(rest, mesh.geometry.index.array, fit.cut === "Denim" || fit.cut === "Chinos");
+          settle(offsets, fit.fabric, amount, size.load, fitted);
+        }
+        for (let i=0; i<base.length; i+=3) {
+          target.array[i] += offsets[i]/scale.x;
+          target.array[i+1] += offsets[i+1]/scale.y;
+          target.array[i+2] += offsets[i+2]/scale.z;
+        }
       }
       if (fit || scan) {
         if (!recalculated) mesh.geometry.deleteAttribute("normal");
@@ -175,8 +188,9 @@ export function prepareMannequin(subject: Group) {
   const trim = placket(shirt);
   subject.add(head, collar.band, trim.buttons);
   return {
-    apply(mannequin: boolean, fullness: number, fits: Map<string, PhotoFit>, next?: Proportions) {
-      changed = scan !== next;
+    apply(mannequin: boolean, fullness: number, fits: Map<string, PhotoFit>, next?: Proportions, height = 1) {
+      changed = scan !== next || stature !== height;
+      stature = height;
       scan = next;
       portrait.visible = !mannequin;
       head.visible = mannequin;

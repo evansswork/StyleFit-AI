@@ -117,3 +117,23 @@ describe("gravity on fitted clothing", () => {
     expect(run("fluid")).toEqual(first);
   });
 });
+
+import { garmentSize } from "../../src/features/avatar/garment-size";
+
+it("reduces free hang on a wider scanned torso and preserves the collar", () => {
+  const fit = { ...shape(false), flatWidth: 51, totalLength: 72 };
+  const scan = { shoulders: 15, waist: 12, hips: 10, legs: 2 };
+  const larger = garmentSize(fit, 0, scan);
+  expect(larger.load).toBeLessThan(garmentSize(fit).load);
+  expect(larger.tight).toBeGreaterThan(0);
+  const out = new Float32Array(3);
+  drape(fit, larger)(.02,1.53,.06,out,0);
+  expect(Array.from(out,Math.abs)).toEqual([0,0,0]);
+});
+
+it("distinguishes garment length, body height and textile stretch", () => {
+  const fit = { ...shape(false), flatWidth: 43, totalLength: 68 };
+  expect(garmentSize(fit,0,undefined,1.1).length).toBeLessThan(garmentSize(fit).length);
+  expect(garmentSize({ ...fit, textile: "jersey" }).tight).toBeLessThan(garmentSize({ ...fit, textile: "linen" }).tight);
+  expect(displacement({ ...fit,totalLength: 75 },.06,.94,.1)[1]).toBeLessThan(displacement(fit,.06,.94,.1)[1]);
+});

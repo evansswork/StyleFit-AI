@@ -14,6 +14,7 @@ export type ClothImage = {
 export type Crop = { x: number; y: number; scale: number };
 export const naturalCrop = () => ({ x: 0, y: 0, scale: 100 });
 export type PhotoFit = {
+  flatWidth?: number; totalLength?: number; textile?: import("../avatar/garment-size").Textile;
   id: string; front: ClothImage; back?: ClothImage; cut: Cut;
   side: "front" | "back";
   plain?: boolean; buttons: boolean; collar: number; collarColor: string; fabric: Fabric; folds: number; shoulder: number; waist: number; flare: number; sleeve: number; cuff: number; curve: number;

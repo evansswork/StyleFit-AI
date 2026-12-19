@@ -130,7 +130,7 @@ export async function mountOutfitScene(canvas: HTMLCanvasElement, onError: () =>
     subject.rotation.y = view.rotation * Math.PI / 180;
     const { stature, fullness } = view.body ? silhouette(view.body) : { stature: 1, fullness: 0 };
     if (hair) hair.visible = parted && !view.mannequin;
-    mannequin.apply(Boolean(view.mannequin), fullness, adjustments, view.body?.scan);
+    mannequin.apply(Boolean(view.mannequin), fullness, adjustments, view.body?.scan, stature);
     subject.scale.set(view.width / 100, stature * view.height / 100, view.width / 100);
     const face = view.framing === "face";
     const shoes = view.framing === "shoes";
