@@ -102,4 +102,4 @@ Skill repo: [UI](.agents/skills/stylefit-ui/SKILL.md), [AI Integration](.agents/
 
 ## Wajah otomatis
 
-Buka Studio 3D → Tubuh → Model → Wajah & rambut → Pilih foto wajah. Pilih potret depan satu orang dengan cahaya merata. Foto diproses dalam tab. Hapus wajah untuk kembali ke model awal. Instalasi npm membutuhkan akses unduh model MediaPipe saat pertama kali. Jika skrip instalasi dinonaktifkan, jalankan `node scripts/prepare-face.mjs` sebelum build.
+Buka Studio 3D → Tubuh → Model → Wajah & rambut → Pilih foto wajah. Pilih potret depan satu orang dengan cahaya merata. Pilih **Tambah foto samping** untuk menyesuaikan kedalaman wajah dari sudut 45° dengan kedua mata terlihat. Mengganti foto depan menghapus koreksi samping. Foto diproses dalam tab. Hapus wajah untuk kembali ke model awal. Instalasi npm membutuhkan akses unduh model MediaPipe saat pertama kali. Jika skrip instalasi dinonaktifkan, jalankan `node scripts/prepare-face.mjs` sebelum build.

@@ -359,3 +359,5 @@
 .face-controls summary { color: var(--ice); cursor:pointer; padding: 10px 0; }
 .face-controls p { margin-block:10px; }
 .face-controls .lock-button { padding-inline:12px; }
+
+.face-controls .profile-photo { margin-block: 14px; padding-block: 12px; border-block: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 18%, transparent); }

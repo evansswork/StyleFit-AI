@@ -227,3 +227,7 @@ Coba kaus, jaket dan jeans dari foto. Bandingkan Lentur dan Kaku pada lebar yang
 ## U31 · Wajah otomatis (belum diuji)
 
 Coba potret frontal tunggal, foto kosong, foto kelompok, foto miring dan file rusak. Periksa hidung, rahang dan tekstur saat avatar diputar. Batalkan pemrosesan dan hapus wajah saat penggantian berlangsung. Pastikan hasil lama tidak muncul kembali dan tidak ada foto dikirim ke server.
+
+### U31 · Dua sudut (belum diuji)
+
+Bandingkan profil dari foto depan saja dengan tambahan foto 45° kiri dan kanan secara bergantian. Periksa hidung, bibir dan dagu saat diputar. Mengganti foto samping tidak boleh menumpuk koreksi. Coba foto frontal sebagai samping, foto kelompok dan pembatalan. Hasil sebelumnya harus bertahan. Lepas koreksi dan pastikan bentuk awal kembali. Ganti foto depan dan pastikan profil lama hilang.

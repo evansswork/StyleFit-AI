@@ -3,7 +3,8 @@ import { CanvasTexture, Float32BufferAttribute, Mesh, MeshStandardMaterial, SRGB
 export type Face = {
   canvas: HTMLCanvasElement;
   chin: number;
-  controls: { x: number; y: number; r: number; dx: number; dy: number; dz: number }[];
+  profile?: Face["controls"];
+  controls: { id: number; x: number; y: number; r: number; dx: number; dy: number; dz: number }[];
 };
 
 export function portraitLayer(subject: Group) {
@@ -36,7 +37,7 @@ export function portraitLayer(subject: Group) {
       let dx = 0, dy = 0, dz = 0, total = 0;
       const front = Math.max(0, Math.min(1, (point.z - .036) / .057));
       if (front && y > -1 && y < 2.05) {
-        for (const c of face.controls) {
+        for (const c of face.profile ?? face.controls) {
           const d = ((x-c.x)**2 + (y-c.y)**2) / (c.r*c.r);
           const w = Math.max(0, 1 - d/2.25) ** 2;
           total += w;

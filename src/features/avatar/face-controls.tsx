@@ -14,7 +14,7 @@ export function FaceControls() {
     setBusy(false);
     setError("");
   }
-  function choose() {
+  function choose(side = false) {
     const input = document.createElement("input");
     input.type = "file";
     input.accept = "image/jpeg,image/png,image/webp";
@@ -38,9 +38,9 @@ export function FaceControls() {
           canvas.width = Math.round(bitmap.width*factor);
           canvas.height = Math.round(bitmap.height*factor);
           canvas.getContext("2d")!.drawImage(bitmap,0,0,canvas.width,canvas.height);
-          const { fitPortrait } = await import("./face-fit");
+          const { fitPortrait, fitProfile } = await import("./face-fit");
           if (job !== generation.current) return;
-          const result = await fitPortrait(canvas);
+          const result = side && face ? await fitProfile(canvas, face) : await fitPortrait(canvas);
           if (job === generation.current) setFace(result);
         } finally { bitmap.close(); }
       } catch (err) {
@@ -58,11 +58,22 @@ export function FaceControls() {
       <button type="button" aria-pressed={curtains} onClick={() => setCurtains(true)}>Belah pirang</button>
       <button type="button" aria-pressed={!curtains} onClick={() => setCurtains(false)}>Asli</button>
     </div>
-    <p className="body-note">Gunakan satu foto dari depan. Bentuk wajah dan tekstur diperkirakan otomatis di perangkat. Foto hanya ada di tab ini.</p>
-    <button type="button" className="lock-button" disabled={busy} onClick={choose}>{face ? "Ganti foto wajah" : "Pilih foto wajah"}</button>
+    <p className="body-note">Mulai dengan foto dari depan. Bentuk wajah dan tekstur diperkirakan otomatis di perangkat. Foto hanya ada di tab ini.</p>
+    <button type="button" className="lock-button" disabled={busy} onClick={() => choose()}>{face ? "Ganti foto wajah" : "Pilih foto wajah"}</button>
+    {face && <div className="profile-photo">
+      <strong>Profil samping · opsional</strong>
+      <p className="body-note">Foto orang yang sama dari sudut 45° ke kiri atau kanan. Pastikan kedua mata terlihat dan ekspresi tetap netral.</p>
+      <button type="button" className="lock-button" disabled={busy} onClick={() => choose(true)}>
+        {face.profile ? "Ganti foto samping" : "Tambah foto samping"}
+      </button>
+      {face.profile && <button type="button" className="text-button" onClick={() => {
+        clear();
+        setFace({ ...face, profile: undefined });
+      }}>Kembali ke foto depan saja</button>}
+    </div>}
     {busy && <button type="button" className="text-button" onClick={clear}>Batal</button>}
     {face && <button type="button" className="text-button" onClick={() => { clear(); setFace(null); }}>Hapus wajah</button>}
-    <p role="status">{busy ? "Membentuk wajah 3D…" : face ? "Wajah diterapkan ke avatar." : ""}</p>
+    <p role="status">{busy ? "Membentuk wajah 3D…" : face?.profile ? "Dua sudut diterapkan. Putar avatar untuk melihat profil." : face ? "Foto depan diterapkan." : ""}</p>
     {error && <p role="alert">{error}</p>}
   </details>;
 }
