@@ -44,9 +44,9 @@ Selesai tahap: U10 dan U12 serta kriteria terkait lulus pada aset yang diumumkan
 
 ## Tahap 4 Personalisasi visual
 
-- [ ] T40 Tambahkan scan opsional, landmark wajah/tubuh, koreksi manual, serta perkiraan warna berlabel.
+- [ ] T40 Tambahkan scan opsional, landmark wajah/tubuh, koreksi manual, serta perkiraan warna berlabel. Potret depan dan tiga perempat, koreksi cahaya serta estimasi warna rambut tersedia untuk diuji. Landmark tubuh masih terbuka.
 - [ ] T41 Pilih jalur photo try-on setelah provider, seluruh lisensi, biaya, privasi, kualitas, dan resource lulus. Model lokal tidak menjadi prasyarat inti. Integrasikan pilihan penyimpanan, penghapusan, serta status pekerjaan. Kandidat FASHN VTON 1.5 belum lolos karena komponen parser dan hardware; fitur tetap nonaktif sampai ada jalur yang layak tanpa API berbayar.
-- [ ] T42 Tambahkan referensi serta aset rambut, warna, dan kebutuhan perawatan.
+- [ ] T42 Tambahkan referensi serta aset rambut, warna, dan kebutuhan perawatan. Belah tengah memiliki lima pilihan warna, mode otomatis dan petunjuk penataan. Variasi potongan masih terbuka.
 
 Selesai tahap: U11, U13, U14, U19 serta kriteria terkait lulus; data yang dihapus tidak muncul kembali dari pekerjaan tertunda.
 

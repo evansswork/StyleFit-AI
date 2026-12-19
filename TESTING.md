@@ -235,3 +235,7 @@ Bandingkan profil dari foto depan saja dengan tambahan foto 45° kiri dan kanan 
 ### U31 · Permukaan wajah (belum diuji)
 
 Bandingkan potret bercahaya merata dan dari samping saat model diputar. Periksa transisi pipi, garis rahang, alis, bibir dan pantulan mata. Coba rambut gelap, dahi terpotong dekat garis rambut dan latar gelap. Ganti gaya lalu hapus wajah dan pastikan warna rambut bawaan pulih. Ulangi saat aset rambut terlambat dimuat.
+
+### U31 · Koreksi cahaya dan rambut (belum diuji)
+
+Pilih warna belah tengah sebelum mengunggah foto. Ubah cahaya dari −1 ke +1 EV lalu reset. Pastikan kamera tetap, foto samping mempertahankan koreksi dan foto depan baru mereset cahaya. Pilih Otomatis lalu hapus foto untuk memulihkan warna bawaan. Periksa reset warna manual saat keluar akun.

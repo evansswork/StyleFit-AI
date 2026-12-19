@@ -35,7 +35,7 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
 }) {
   const photos = usePhotos();
   const [isDemo, setIsDemo] = useState(startWithDemo);
-  const { items: guestItems, setItems: setGuestItems, studioDraft, setStudioDraft, setTrip, setFace, setCurtains, setBody, setMannequin } = useGuestWardrobe();
+  const { items: guestItems, setItems: setGuestItems, studioDraft, setStudioDraft, setTrip, setFace, setHairTint, setCurtains, setBody, setMannequin } = useGuestWardrobe();
   const [savedItems, setSavedItems] = useState(account?.items ?? []);
   const [pending, setPending] = useState(false);
   const router = useRouter();
@@ -104,6 +104,7 @@ export function Stylist({ initialDemo, startWithDemo, openStudio, accountsEnable
       setSavedItems([]);
       photos.clear();
       setFace(null);
+      setHairTint("");
       setCurtains(true);
       setBody(sampleBody);
       setMannequin(false);

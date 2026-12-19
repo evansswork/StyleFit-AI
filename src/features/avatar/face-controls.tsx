@@ -3,8 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useGuestWardrobe } from "../wardrobe/guest-wardrobe";
 
+const shades = [
+  ["", "Otomatis"], ["#211e20", "Hitam"], ["#59382c", "Cokelat"],
+  ["#974e37", "Tembaga"], ["#d7aa69", "Pirang"], ["#aaa8ad", "Perak"],
+];
+
 export function FaceControls() {
-  const { face, setFace, curtains, setCurtains } = useGuestWardrobe();
+  const { face, setFace, curtains, setCurtains, hairTint, setHairTint } = useGuestWardrobe();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const generation = useRef(0);
@@ -58,10 +63,29 @@ export function FaceControls() {
       <button type="button" aria-pressed={curtains} onClick={() => setCurtains(true)}>Belah tengah</button>
       <button type="button" aria-pressed={!curtains} onClick={() => setCurtains(false)}>Asli</button>
     </div>
+    {curtains && <>
+      <div className="hair-colors" role="group" aria-label="Warna rambut belah tengah">
+        {shades.map(([hex,label]) => <button type="button" key={label}
+          aria-pressed={hairTint === hex} onClick={() => setHairTint(hex)}>
+          <span aria-hidden="true" style={{ background: hex || "linear-gradient(120deg,#302426,#d7aa69)" }} />
+          {label}
+        </button>)}
+      </div>
+      <p className="body-note">{hairTint ? "Warna pilihanmu berlaku selama sesi ini." :
+        face?.hair ? "Perkiraan warna dari foto depan." : "Menggunakan warna bawaan sampai warna rambut terbaca."}</p>
+      <p className="body-note">Untuk menata belah tengah, sisir rambut saat lembap dan arahkan poni ke kedua sisi.</p>
+    </>}
     <p className="body-note">Mulai dengan foto dari depan. Bentuk wajah dan tekstur diperkirakan otomatis di perangkat. Foto hanya ada di tab ini.</p>
     <button type="button" className="lock-button" disabled={busy} onClick={() => choose()}>{face ? "Ganti foto wajah" : "Pilih foto wajah"}</button>
     {face && <div className="profile-photo">
-      <strong>Profil samping · opsional</strong>
+      <label className="face-light">
+        Cahaya wajah · {(face.exposure ?? 0).toFixed(1)} EV
+        <input type="range" min="-1" max="1" step="0.1" value={face.exposure ?? 0}
+          disabled={busy} onChange={event => setFace({ ...face, exposure: Number(event.target.value) })} />
+      </label>
+      <button type="button" className="text-button" disabled={busy || !face.exposure}
+        onClick={() => setFace({ ...face, exposure: 0 })}>Reset cahaya</button>
+      <strong style={{ display: "block", marginTop: 12 }}>Profil samping · opsional</strong>
       <p className="body-note">Foto orang yang sama dari sudut 45° ke kiri atau kanan. Pastikan kedua mata terlihat dan ekspresi tetap netral.</p>
       <button type="button" className="lock-button" disabled={busy} onClick={() => choose(true)}>
         {face.profile ? "Ganti foto samping" : "Tambah foto samping"}

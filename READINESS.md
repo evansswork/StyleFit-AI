@@ -49,7 +49,7 @@ Perhitungan warna hanya memeriksa pasangan token yang ditetapkan, bukan keseluru
 | Akun dibuka ke publik | Verifikasi email, reset password, otorisasi akun/admin, origin dan cookie yang tepat | Belum tersedia; wajib dibuktikan sebelum publik |
 | Unggahan tersimpan | Volume privat lokal, batas file, akses, retensi, backup, dan penghapusan | Lokasi target ditetapkan; endpoint media serta backup belum diimplementasikan |
 | T21 analisis gambar mendatang | Provider cloud gratis yang sesuai kuota/privasi, evaluasi kualitas, otorisasi job, koreksi, dan retry | Belum dipilih; bukan dependensi rekomendasi inti |
-| Avatar dan rambut | Aset berizin, pemetaan, rentang parameter yang didukung | Studio lokal dengan satu avatar dan tujuh template pakaian/sepatu telah tersedia. Satu scan produk sepatu tersedia untuk demo. Rambut yang bisa diganti dan data ukuran untuk fitting belum tersedia. |
+| Avatar dan rambut | Aset berizin, pemetaan, rentang parameter yang didukung | Studio lokal dengan satu avatar dan tujuh template pakaian/sepatu telah tersedia. Satu scan produk sepatu tersedia untuk demo. Pilihan rambut asli dan belah tengah dengan koreksi warna tersedia untuk diuji. Data ukuran untuk fitting belum tersedia. |
 | Panduan ukuran sepatu | Tabel produsen, kaitan SKU, dan satuan pengukuran yang diperiksa | Pilot ID8812 di demo. F32290 hanya memiliki data dimensi luar. |
 | Scan opsional | Metode, kebutuhan model, lisensi, dan privasi dievaluasi sebelum integrasi | Belum dipilih atau diinstal; model lokal bukan default |
 | Photo try-on | Provider/pipeline, seluruh lisensi, privasi, biaya, resource dan kualitas | Belum siap; kandidat FASHN VTON 1.5 memiliki dependensi parser yang membatasi penggunaan komersial |

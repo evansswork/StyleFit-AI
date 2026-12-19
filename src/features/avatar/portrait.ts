@@ -4,6 +4,7 @@ import { CanvasTexture, Float32BufferAttribute, Mesh, MeshStandardMaterial, SRGB
 export type Face = ReturnType<typeof portraitSurface> & {
   canvas: HTMLCanvasElement;
   chin: number;
+  exposure?: number;
   profile?: Face["controls"];
   controls: { id: number; x: number; y: number; r: number; dx: number; dy: number; dz: number }[];
 };
@@ -19,9 +20,13 @@ export function portraitLayer(subject: Group) {
   let maskTexture: CanvasTexture | undefined;
   let texture: CanvasTexture | undefined;
   let material: MeshStandardMaterial | undefined;
+  const exposure = { value: 1 };
   let current: Face | null = null;
   return (face: Face | null) => {
-    if (current === face) return;
+    exposure.value = 2 ** (face?.exposure ?? 0);
+    // Exposure is a uniform. Keep geometry and textures during slider drags.
+    if (current === face || (current && face && current.canvas === face.canvas &&
+        current.controls === face.controls && current.profile === face.profile)) return;
     current = face;
     maskTexture?.dispose();
     maskTexture = undefined;
@@ -70,12 +75,13 @@ export function portraitLayer(subject: Group) {
     material = original.clone();
     material.customProgramCacheKey = () => "portrait-surface-2";
     material.onBeforeCompile = shader => {
+      shader.uniforms.portraitExposure = exposure;
       shader.uniforms.faceMask = { value: coverage };
       shader.uniforms.cheekTone = { value: face.tone };
       shader.uniforms.faceMap = { value: map };
       shader.vertexShader = "attribute vec3 faceCoord; varying vec3 facePos;\n" +
         shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nfacePos = faceCoord;");
-      shader.fragmentShader = "uniform sampler2D faceMap, faceMask; uniform vec3 cheekTone; varying vec3 facePos;\n" +
+      shader.fragmentShader = "uniform sampler2D faceMap, faceMask; uniform float portraitExposure; uniform vec3 cheekTone; varying vec3 facePos;\n" +
         shader.fragmentShader.replace("#include <map_fragment>", `
           #include <map_fragment>
           vec2 uvFace = vec2(.5 + .45*facePos.x, .4 + .55*facePos.y);
@@ -94,6 +100,7 @@ export function portraitLayer(subject: Group) {
           float surroundFace = smoothstep(.025,.085,facePos.z)*(1.-smoothstep(.78,1.12,length(facePos.xy)));
           baseFace = mix(baseFace,tintedFace,.55*surroundFace);
           diffuseColor.rgb = mix(baseFace,albedoFace,coverageFace*mix(.82,1.,detailFace));
+          diffuseColor.rgb *= mix(1.,portraitExposure,max(coverageFace,.55*surroundFace));
         `).replace("#include <roughnessmap_fragment>", `
           #include <roughnessmap_fragment>
           roughnessFactor = mix(roughnessFactor,.57,coverageFace);

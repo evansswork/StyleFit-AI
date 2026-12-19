@@ -15,6 +15,8 @@ const GuestWardrobeContext = createContext<{
   setBody: Setter<Measurements>;
   face: Face | null;
   setFace: Setter<Face | null>;
+  hairTint: string;
+  setHairTint: Setter<string>;
   curtains: boolean;
   setCurtains: Setter<boolean>;
   mannequin: boolean;
@@ -29,12 +31,13 @@ export function GuestWardrobeProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<Item[]>([]);
   const [body, setBody] = useState(sampleBody);
   const [face, setFace] = useState<Face | null>(null);
+  const [hairTint, setHairTint] = useState("");
   const [curtains, setCurtains] = useState(true);
   const [mannequin, setMannequin] = useState(false);
   const [trip, setTrip] = useState<Trip | null>(null);
   const [studioDraft, setStudioDraft] = useState<StudioDraft | null>(null);
   return <GuestWardrobeContext.Provider value={{
-    face, setFace, curtains, setCurtains, items, setItems, body, setBody, mannequin, setMannequin, studioDraft, setStudioDraft, trip, setTrip,
+    face, setFace, hairTint, setHairTint, curtains, setCurtains, items, setItems, body, setBody, mannequin, setMannequin, studioDraft, setStudioDraft, trip, setTrip,
   }}>{children}</GuestWardrobeContext.Provider>;
 }
 

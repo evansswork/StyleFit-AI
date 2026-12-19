@@ -361,3 +361,25 @@
 .face-controls .lock-button { padding-inline:12px; }
 
 .face-controls .profile-photo { margin-block: 14px; padding-block: 12px; border-block: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 18%, transparent); }
+
+.hair-colors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 88px), 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+.hair-colors button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border: 1px solid #ffffff30;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.hair-colors span { width: 22px; height: 22px; border-radius: 50%; border: 1px solid #ffffff55; }
+.hair-colors button[aria-pressed="true"] { color: var(--ice); border-color: currentColor; background: #9de6db14; }
+.face-light { display: grid; gap: 6px; }
+.face-light input { width: 100%; min-width: 0; accent-color: var(--ice); }
