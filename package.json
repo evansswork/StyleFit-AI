@@ -18,11 +18,13 @@
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file-if-exists=.env.local ./node_modules/drizzle-kit/bin.cjs migrate",
-    "test:account": "node --env-file-if-exists=.env.local scripts/test-account.mjs"
+    "test:account": "node --env-file-if-exists=.env.local scripts/test-account.mjs",
+    "postinstall": "node scripts/prepare-face.mjs"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.27",
     "@fontsource/unbounded": "5.3.1",
+    "@mediapipe/tasks-vision": "0.10.35",
     "@phosphor-icons/react": "^2.1.10",
     "better-auth": "1.7.27",
     "drizzle-orm": "0.45.4",
