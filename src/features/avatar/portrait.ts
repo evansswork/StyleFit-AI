@@ -1,6 +1,7 @@
+import type { portraitSurface } from "./portrait-surface";
 import { CanvasTexture, Float32BufferAttribute, Mesh, MeshStandardMaterial, SRGBColorSpace, Vector3, type Group } from "three";
 
-export type Face = {
+export type Face = ReturnType<typeof portraitSurface> & {
   canvas: HTMLCanvasElement;
   chin: number;
   profile?: Face["controls"];
@@ -15,12 +16,15 @@ export function portraitLayer(subject: Group) {
   const position = new Float32BufferAttribute(new Float32Array(source.count * 3), 3);
   const coords = new Float32BufferAttribute(new Float32Array(source.count * 3), 3);
   const point = new Vector3();
+  let maskTexture: CanvasTexture | undefined;
   let texture: CanvasTexture | undefined;
   let material: MeshStandardMaterial | undefined;
   let current: Face | null = null;
   return (face: Face | null) => {
     if (current === face) return;
     current = face;
+    maskTexture?.dispose();
+    maskTexture = undefined;
     texture?.dispose();
     material?.dispose();
     texture = undefined;
@@ -59,20 +63,41 @@ export function portraitLayer(subject: Group) {
     texture = new CanvasTexture(face.canvas);
     texture.flipY = false;
     texture.colorSpace = SRGBColorSpace;
+    maskTexture = new CanvasTexture(face.mask);
+    maskTexture.flipY = false;
+    const coverage = maskTexture;
     const map = texture;
     material = original.clone();
-    material.customProgramCacheKey = () => "portrait-fit-1";
+    material.customProgramCacheKey = () => "portrait-surface-2";
     material.onBeforeCompile = shader => {
+      shader.uniforms.faceMask = { value: coverage };
+      shader.uniforms.cheekTone = { value: face.tone };
       shader.uniforms.faceMap = { value: map };
       shader.vertexShader = "attribute vec3 faceCoord; varying vec3 facePos;\n" +
         shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nfacePos = faceCoord;");
-      shader.fragmentShader = "uniform sampler2D faceMap; varying vec3 facePos;\n" +
+      shader.fragmentShader = "uniform sampler2D faceMap, faceMask; uniform vec3 cheekTone; varying vec3 facePos;\n" +
         shader.fragmentShader.replace("#include <map_fragment>", `
           #include <map_fragment>
           vec2 uvFace = vec2(.5 + .45*facePos.x, .4 + .55*facePos.y);
-          float mask = (1.0-smoothstep(.71, .99, length(vec2(facePos.x, (facePos.y-.16)*1.16)))) * smoothstep(.052,.099,facePos.z);
+          vec3 zones = texture2D(faceMask,uvFace).rgb;
           vec4 skin = texture2D(faceMap,uvFace);
-          diffuseColor.rgb = mix(diffuseColor.rgb,skin.rgb,mask*skin.a);
+          float coverageFace = smoothstep(.0,1.,zones.r)*smoothstep(.048,.091,facePos.z)*skin.a;
+          float wetEye = zones.g*coverageFace;
+          float detailFace = max(zones.g,zones.b);
+          // Suppress broad photographic shadows without flattening eyes or lips.
+          vec3 lowFace = textureLod(faceMap,uvFace,5.5).rgb;
+          vec3 lumFace = vec3(.2126,.7152,.0722);
+          float gainFace = clamp((dot(cheekTone,lumFace)+.035)/(dot(lowFace,lumFace)+.035),.65,1.55);
+          vec3 albedoFace = skin.rgb * mix(1.,gainFace,.62*(1.-detailFace));
+          vec3 baseFace = diffuseColor.rgb;
+          vec3 tintedFace = cheekTone * clamp(dot(baseFace,lumFace)/.35,.45,1.45);
+          float surroundFace = smoothstep(.025,.085,facePos.z)*(1.-smoothstep(.78,1.12,length(facePos.xy)));
+          baseFace = mix(baseFace,tintedFace,.55*surroundFace);
+          diffuseColor.rgb = mix(baseFace,albedoFace,coverageFace*mix(.82,1.,detailFace));
+        `).replace("#include <roughnessmap_fragment>", `
+          #include <roughnessmap_fragment>
+          roughnessFactor = mix(roughnessFactor,.57,coverageFace);
+          roughnessFactor = mix(roughnessFactor,.24,wetEye);
         `);
     };
     mesh.material = material;

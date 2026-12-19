@@ -55,7 +55,7 @@ export function FaceControls() {
   return <details className="face-controls">
     <summary>Wajah &amp; rambut</summary>
     <div className="switcher" role="group" aria-label="Gaya rambut">
-      <button type="button" aria-pressed={curtains} onClick={() => setCurtains(true)}>Belah pirang</button>
+      <button type="button" aria-pressed={curtains} onClick={() => setCurtains(true)}>Belah tengah</button>
       <button type="button" aria-pressed={!curtains} onClick={() => setCurtains(false)}>Asli</button>
     </div>
     <p className="body-note">Mulai dengan foto dari depan. Bentuk wajah dan tekstur diperkirakan otomatis di perangkat. Foto hanya ada di tab ini.</p>

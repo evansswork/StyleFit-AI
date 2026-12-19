@@ -1,6 +1,7 @@
+import { hairFinish } from "./portrait-surface";
 import { portraitLayer } from "./portrait";
 import {
-  CanvasTexture, DirectionalLight, Group, HemisphereLight, Mesh,
+  CanvasTexture, type Color, DirectionalLight, Group, HemisphereLight, Mesh,
   MeshBasicMaterial, OrthographicCamera, PlaneGeometry, Scene, WebGLRenderer,
 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -61,9 +62,13 @@ export async function mountOutfitScene(canvas: HTMLCanvasElement, onError: () =>
   const setPortrait = portraitLayer(subject);
   let hair: Group | undefined;
   let parted = true;
+  let tintHair: ReturnType<typeof hairFinish> | undefined;
+  let hairColor: Color | undefined;
   void loader.loadAsync("/avatar/curtains.glb").then(({scene}) => {
     if (signal.aborted) return disposeModel(scene);
     hair = scene;
+    tintHair = hairFinish(scene);
+    tintHair(hairColor);
     subject.add(scene);
     applyView();
   }).catch(() => { /* Preserve the original textured hair if the accessory fails. */ });
@@ -161,6 +166,8 @@ export async function mountOutfitScene(canvas: HTMLCanvasElement, onError: () =>
   return {
     setHead(face: Parameters<typeof setPortrait>[0], curtains: boolean) {
       parted = curtains;
+      hairColor = face?.hair;
+      tintHair?.(hairColor);
       setPortrait(face);
       applyView();
     },

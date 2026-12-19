@@ -231,3 +231,7 @@ Coba potret frontal tunggal, foto kosong, foto kelompok, foto miring dan file ru
 ### U31 · Dua sudut (belum diuji)
 
 Bandingkan profil dari foto depan saja dengan tambahan foto 45° kiri dan kanan secara bergantian. Periksa hidung, bibir dan dagu saat diputar. Mengganti foto samping tidak boleh menumpuk koreksi. Coba foto frontal sebagai samping, foto kelompok dan pembatalan. Hasil sebelumnya harus bertahan. Lepas koreksi dan pastikan bentuk awal kembali. Ganti foto depan dan pastikan profil lama hilang.
+
+### U31 · Permukaan wajah (belum diuji)
+
+Bandingkan potret bercahaya merata dan dari samping saat model diputar. Periksa transisi pipi, garis rahang, alis, bibir dan pantulan mata. Coba rambut gelap, dahi terpotong dekat garis rambut dan latar gelap. Ganti gaya lalu hapus wajah dan pastikan warna rambut bawaan pulih. Ulangi saat aset rambut terlambat dimuat.

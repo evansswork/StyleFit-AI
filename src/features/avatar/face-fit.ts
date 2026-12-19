@@ -1,3 +1,4 @@
+import { portraitSurface } from "./portrait-surface";
 import { FaceLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
 import type { Face } from "./portrait";
 
@@ -68,7 +69,7 @@ export async function fitPortrait(image: HTMLCanvasElement): Promise<Face> {
   ctx.rotate(-roll);
   ctx.drawImage(image,-cx,-cy);
 
-  return { canvas, chin, controls: controls.map(([id,x,y,z,r]) => ({
+  return { canvas, chin, ...portraitSurface(canvas, points, chin), controls: controls.map(([id,x,y,z,r]) => ({
     id,x,y,r,dx: clamp(points[id].x-x,.15), dy: clamp(points[id].y-y,.14),
     dz: clamp(points[id].z-z,.14),
   })) };
