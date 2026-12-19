@@ -1,5 +1,6 @@
 "use client";
 
+import { FaceControls } from "./face-controls";
 import { useState } from "react";
 import { ArrowCounterClockwiseIcon, PersonIcon, UserIcon } from "@phosphor-icons/react";
 import { dimensions, sampleBody, validDimension, type Measurements } from "./measurements";
@@ -41,6 +42,7 @@ export function BodyControls() {
       <button type="button" aria-pressed={mannequin} onClick={() => setMannequin(true)}><PersonIcon />Manekin</button>
       <button type="button" aria-pressed={!mannequin} onClick={() => setMannequin(false)}><UserIcon />Model</button>
     </div>
+    {!mannequin && <FaceControls />}
     <div key={reset}>
       <Measure field="height" />
       <Measure field="weight" />

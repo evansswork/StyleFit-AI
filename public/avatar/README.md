@@ -27,3 +27,5 @@ The vest was adapted from Avery’s shirt torso, fitted to the pose and textured
 ## Mannequin studio
 
 The neutral display head is a procedural surface fitted to the existing studio collar. The model toggle restores the original portrait and hand materials. The seven thumbnails in `pieces/` are offline WebGL renders of the corresponding CC0 meshes from this GLB. Regenerate them with `node scripts/render-garments.mjs` after installing Playwright Chromium. The browser applies the selected color to the neutral images. The on-demand Adistar scan remains separate.
+
+`curtains.glb` is original procedural hair generated with `node scripts/create-hair.mjs` in studio coordinates. No Sketchfab geometry or textures are included.
