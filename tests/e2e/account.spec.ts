@@ -212,7 +212,7 @@ test("Mailpit resets the password and the signed-in studio saves only clothing",
   page.on("request", req => {
     if (req.method() === "POST") posts.push(req.postData() ?? "");
   });
-  await page.locator('input[type="file"]').setInputFiles("public/demo/windbreaker.webp");
+  await page.locator('input[type="file"][aria-label]').setInputFiles("public/demo/windbreaker.webp");
   await page.getByLabel("Potongan 3D").selectOption("Outer");
   await page.getByLabel("Nama pakaian").fill("Jaket foto akun");
   expect(posts).toHaveLength(0);

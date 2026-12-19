@@ -636,9 +636,9 @@ test("local front and reverse photos project onto the mannequin without network 
   await expect.poll(() => printPixels(page)).toBeGreaterThan(80);
   await page.screenshot({ path: `test-results/photo-fit-${test.info().project.name}.png` });
   if (await page.locator(".photo-measures").isVisible()) {
-    await page.locator(".photo-measures summary").click();
+    await page.locator(".photo-measures > summary").click();
     await page.locator(".photo-measures").getByRole("textbox", { name: "Berat badan (kg)" }).fill("73");
-    await page.locator(".photo-measures summary").click();
+    await page.locator(".photo-measures > summary").click();
   }
   await page.getByLabel("Geser horizontal").press("ArrowRight");
   await page.locator('input[type="file"][aria-label]').last().setInputFiles(await shirtFile(page, true));
@@ -832,4 +832,29 @@ test("travel plan reuses clothes, updates quantities and survives internal navig
   await page.reload();
   await expect(page.getByLabel("Tujuan perjalanan")).toHaveValue("");
   await expect(page.locator(".bag-line")).toHaveCount(0);
+});
+
+test("local body scan drives measured clothing and can be cleared", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "Use a fixed full-body render as the local scan fixture");
+  await page.setViewportSize({width:1440,height:1100});
+  await page.goto("/studio");
+  await expect(page.locator(".stage-ruler")).toBeVisible({ timeout: 15000 });
+  await page.getByRole("button",{ name:"Tropis", exact:true }).click();
+  const stage = page.locator(".stage-viewport canvas");
+  const buffer = await stage.screenshot();
+  const scan = page.locator(".body-scan").first();
+  await scan.locator("summary").click();
+  await scan.locator('input[type="file"]').setInputFiles({name:"render.png",mimeType:"image/png",buffer});
+  await expect(scan.getByRole("slider")).toHaveCount(4,{ timeout: 15000 });
+  await page.locator('input[type="file"][aria-label]').setInputFiles(await shirtFile(page));
+  await page.getByLabel("Lebar dada datar (cm)").selectOption("52");
+  await page.getByLabel("Jenis bahan").selectOption("cotton");
+  const before = await stage.screenshot();
+  const waist = scan.getByRole("slider",{name:/Lebar pinggang/});
+  await waist.press("End");
+  await expect.poll(async () => (await stage.screenshot()).equals(before)).toBe(false);
+  await scan.getByRole("button",{name:"Pulihkan hasil pindai"}).click();
+  await expect.poll(async () => (await stage.screenshot()).equals(before)).toBe(true);
+  await scan.getByRole("button",{name:"Hapus hasil pindai"}).click();
+  await expect(scan.getByRole("slider")).toHaveCount(0);
 });
