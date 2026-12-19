@@ -219,3 +219,7 @@ Di Milikku, lepas kaus lalu buka Edit. Ubah tinggi kerah, urungkan, ulangi dan b
 ## U29 · Galeri avatar
 
 Pilih warna jaket setelah memutar model. Periksa bahwa sudut bertahan, lalu buka kemeja, sneaker dan kembali ke jaket. Periksa jeda dan reduced motion. Unggah kaus dari beranda dan pastikan model berwajah muncul di studio. Ganti ke manekin tanpa mengubah pakaian.
+
+## U30 · Jatuh kain saat tubuh berubah
+
+Coba kaus, jaket dan jeans dari foto. Bandingkan Lentur dan Kaku pada lebar yang sama. Periksa keliman, ujung lengan, serta pinggang dari depan dan serong. Ubah berat dari 65 ke 104 kg lalu kembali. Rotasi kamera dan pengulangan pilihan bahan tidak boleh menambah panjang secara kumulatif.

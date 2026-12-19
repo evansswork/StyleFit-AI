@@ -1,3 +1,4 @@
+import { gravityMesh } from "./settle";
 import { placket } from "./buttons";
 import { chestEase, neckband, tuckNeck } from "./collar";
 import { drape } from "./drape";
@@ -70,6 +71,7 @@ export function prepareMannequin(subject: Group) {
     if (/^(Shoes|Trainers)/.test(part.name)) continue;
     const source = mesh.geometry.getAttribute("position");
     const base = new Float32Array(source.count * 3);
+    const rest = new Float32Array(base.length);
     const delta = new Float32Array(base.length);
     // Source positions are quantized with an axis-aligned scale and translation.
     const { scale, position } = mesh;
@@ -82,13 +84,22 @@ export function prepareMannequin(subject: Group) {
       base[i * 3] = x;
       base[i * 3 + 1] = y;
       base[i * 3 + 2] = z + offset / scale.z;
-      delta[i * 3] = (x + position.x / scale.x) * influence;
-      delta[i * 3 + 2] = (z + position.z / scale.z) * influence * 1.2;
+      rest[i * 3] = x * scale.x + position.x;
+      rest[i * 3 + 1] = height;
+      rest[i * 3 + 2] = depth + offset;
+      // Keep hand width and forearm depth closer to the source anatomy.
+      // The same field moves sleeve and skin so the cuff stays attached.
+      const arm = Math.min(1, Math.max(0, (Math.abs(rest[i * 3] + .017) - .19) / .055))
+        * Math.min(1, Math.max(0, (height - .66) / .17)) * Math.min(1, Math.max(0, (1.45 - height) / .24));
+      const axis = Math.sign(rest[i * 3] + .017) * .263 - .017;
+      delta[i * 3] = (rest[i * 3] - .65 * arm * (rest[i * 3] - axis)) * influence / scale.x;
+      delta[i * 3 + 2] = (rest[i * 3 + 2] - .65 * arm * (rest[i * 3 + 2] - .054)) * influence * 1.2 / scale.z;
     }
     const target = new Float32BufferAttribute(base, 3);
     mesh.geometry.setAttribute("position", target);
     mesh.geometry.setAttribute("clothRest", new Float32BufferAttribute(base, 3));
     const normals = mesh.geometry.getAttribute("normal");
+    let settle: ReturnType<typeof gravityMesh> | undefined;
     let offsets: Float32Array | undefined;
     let previousShape = "";
     let previousBody = NaN;
@@ -97,12 +108,15 @@ export function prepareMannequin(subject: Group) {
       const shape = fit ? [fit.cut, fit.width, fit.length, fit.waist, fit.flare, fit.curve,
         fit.shoulder, fit.sleeve, fit.cuff, fit.fabric, fit.folds].join("/") : "";
       if (shape === previousShape && amount === previousBody) return;
-      if (shape !== previousShape && fit) {
+      if (fit) {
         offsets ??= new Float32Array(base.length);
         const bend = drape(fit);
         for (let i = 0; i < base.length; i += 3) {
-          bend(base[i] * scale.x + position.x, base[i + 1] * scale.y + position.y,
-            base[i + 2] * scale.z + position.z, offsets, i);
+          bend(rest[i], rest[i + 1], rest[i + 2], offsets, i);
+        }
+        if (mesh.geometry.index) {
+          settle ??= gravityMesh(rest, mesh.geometry.index.array, fit.cut === "Denim" || fit.cut === "Chinos");
+          settle(offsets, fit.fabric, amount);
         }
       }
       for (let i = 0; i < base.length; i += 3) {

@@ -192,3 +192,9 @@ Editor memakai ID pratinjau terpisah dan mengubah foto pada ID item asli hanya k
 ## Rencana dan daftar bawaan
 
 Halaman /trips menggunakan lemari terotorisasi dari readAccountWardrobe atau konteks tamu. Kegagalan membaca akun menghasilkan status gagal. Trip berada di memori provider tab dengan pemilik akun atau null untuk tamu. Hanya ID, konteks, tujuan, tanggal, jumlah serta status dicatat. Navigasi dari lookbook dan stylist tidak menaruh item pada URL. Logout membersihkan rencana. resolveActivity memeriksa keberadaan dan kecocokan setiap kategori. packing menghitung berdasarkan ID serta menahan status selesai jika ada kegiatan yang belum lengkap. Tidak ada permintaan cuaca eksternal.
+
+## Gravitasi pada potongan foto
+
+Setelah deformasi kontur, settle.ts mengelompokkan titik yang berimpit pada batas UV dan membangun daftar sisi segitiga unik. Enam iterasi vertikal menerapkan gravitasi dan membatasi pemanjangan sisi dari bentuk awal. Bobot gerak berkurang di bahu atau pinggang. Jenis kain mengatur besar penurunan dan koreksi regangan. Bentuk dihitung ulang dari posisi istirahat saat ukuran tubuh atau bentuk berubah. Rotasi kamera tidak menambah penurunan. Ini perkiraan pada pose berdiri, tanpa tumbukan kain dinamis atau jaminan ukuran fisik.
+
+Kandidat Sketchfab yang ditinjau untuk penggantian avatar meliputi [Daren](https://sketchfab.com/3d-models/daren-lod-man-character-682af9b4e83b4bcbba145b2596ba2abe) dan [Antony](https://sketchfab.com/3d-models/antony-lod-man-character-5d85c11507974daea2b9410c58ee23aa). Keduanya mencantumkan tekstur terpisah. Kontinuitas tubuh di balik pakaian belum terverifikasi. [Tommy](https://sketchfab.com/3d-models/tommy-character-rigged-cbc25603e8504bbabaece230c9470526) mencantumkan objek pakaian terpisah tetapi ditawarkan berbayar. Tidak ada aset dari ketiga kandidat yang dibundel.

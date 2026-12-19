@@ -1,9 +1,9 @@
 import type { PhotoFit } from "../photo/analyze";
 
 export const fabrics = {
-  fluid: { name: "Lentur", folds: 7, amplitude: .009, drop: .014, roughness: .62 },
-  regular: { name: "Sedang", folds: 5, amplitude: .006, drop: .007, roughness: .8 },
-  firm: { name: "Kaku", folds: 3, amplitude: .0035, drop: .002, roughness: .94 },
+  fluid: { name: "Lentur", folds: 7, amplitude: .009, drop: .003, roughness: .62 },
+  regular: { name: "Sedang", folds: 5, amplitude: .006, drop: .0015, roughness: .8 },
+  firm: { name: "Kaku", folds: 3, amplitude: .0035, drop: .0005, roughness: .94 },
 };
 export type Fabric = keyof typeof fabrics;
 

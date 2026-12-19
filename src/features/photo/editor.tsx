@@ -165,7 +165,7 @@ export function PhotoEditor({ owner, wardrobe, blocked, onAdd, fit }: {
                 : { ...fit, [cropKey]: { ...fit[cropKey], [key]: value } }, fit.side + key + gesture.current);
             }} />
         </label>)}
-        <p>Pratinjau statis pada potongan serupa. Lipatan dan ukuran asli bisa berbeda.</p>
+        <p>Jatuh kain dihitung saat ukuran atau bahan berubah. Bentuk dan ukuran asli bisa berbeda.</p>
       </fieldset>
     </section>
     <div className="room-next">

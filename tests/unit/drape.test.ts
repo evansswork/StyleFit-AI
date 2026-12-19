@@ -1,3 +1,4 @@
+import { gravityMesh } from "../../src/features/avatar/settle";
 import { chestEase, tuckNeck } from "../../src/features/avatar/collar";
 import { findButtons } from "../../src/features/photo/buttons";
 import { describe, expect, it } from "vitest";
@@ -91,5 +92,28 @@ describe("collar coverage and shirt details", () => {
     expect(buttons).toHaveLength(4);
     expect(buttons[0].color).toBe("#202020");
     expect(findButtons(pixels, 300, { ...box, segmented: false })).toHaveLength(0);
+  });
+});
+
+describe("gravity on fitted clothing", () => {
+  const rest = new Float32Array([0,1.5,0, .1,1.5,0, 0,.94,0, .1,.94,0, 0,.94,0]);
+  const settle = gravityMesh(rest, [0,1,2, 1,3,4], false);
+  function run(fabric: "fluid" | "firm", fullness = 0) {
+    const offsets = new Float32Array(rest.length);
+    settle(offsets, fabric, fullness);
+    return offsets;
+  }
+  it("anchors shoulders, keeps UV seams closed and respects fabric stiffness", () => {
+    const soft = run("fluid");
+    expect(soft[1]).toBe(0);
+    expect(soft[7]).toBeLessThan(run("firm")[7]);
+    expect(soft[7]).toBe(soft[13]);
+    expect(soft[7]).toBeLessThan(0);
+    expect(soft[6]).toBe(0);
+  });
+  it("restarts from rest and reduces free fall as body volume increases", () => {
+    const first = run("fluid");
+    expect(run("fluid", .4)[7]).toBeGreaterThan(first[7]);
+    expect(run("fluid")).toEqual(first);
   });
 });
