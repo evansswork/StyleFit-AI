@@ -201,4 +201,6 @@ Kandidat Sketchfab yang ditinjau untuk penggantian avatar meliputi [Daren](https
 
 ## Wajah lokal
 
-Foto depan opsional diperkecil di browser. Dua penanda mata diperhalus dengan pusat bobot piksel gelap. Titik dagu menentukan skala vertikal dan perkiraan lebar rahang. Shader memadukan tekstur pada sisi depan kepala. Profil samping dan belakang berasal dari model dasar. Foto tidak masuk database atau URL. Hapus wajah, logout dan reload melepas data sesi. Rambut GLB orisinal terpisah dari pakaian.
+Foto depan opsional diperkecil di browser. MediaPipe Face Landmarker mendeteksi satu wajah dan titik 3D relatif. Posisi iris menentukan orientasi dan skala. Kedalaman relatif dan posisi titik hidung, bibir, pipi, rahang serta dagu mengubah geometri kepala dasar secara terbatas. Shader memadukan tekstur depan. Profil samping dan belakang tetap perkiraan. Foto tidak masuk database atau URL. Hapus wajah, logout dan reload melepas data sesi.
+
+Saat instalasi, scripts/prepare-face.mjs menyalin runtime WASM dan mengambil model float16 versi 1 dari Google dengan verifikasi SHA-256. Aset publik hasil instalasi tidak masuk Git. Browser memuatnya dari origin aplikasi saat pengguna memilih foto. Pertahankan public/face-runtime pada deployment. Provider rekomendasi tetap nonaktif.

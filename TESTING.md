@@ -223,3 +223,7 @@ Pilih warna jaket setelah memutar model. Periksa bahwa sudut bertahan, lalu buka
 ## U30 · Jatuh kain saat tubuh berubah
 
 Coba kaus, jaket dan jeans dari foto. Bandingkan Lentur dan Kaku pada lebar yang sama. Periksa keliman, ujung lengan, serta pinggang dari depan dan serong. Ubah berat dari 65 ke 104 kg lalu kembali. Rotasi kamera dan pengulangan pilihan bahan tidak boleh menambah panjang secara kumulatif.
+
+## U31 · Wajah otomatis (belum diuji)
+
+Coba potret frontal tunggal, foto kosong, foto kelompok, foto miring dan file rusak. Periksa hidung, rahang dan tekstur saat avatar diputar. Batalkan pemrosesan dan hapus wajah saat penggantian berlangsung. Pastikan hasil lama tidak muncul kembali dan tidak ada foto dikirim ke server.

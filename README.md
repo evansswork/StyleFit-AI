@@ -99,3 +99,7 @@ Skill repo: [UI](.agents/skills/stylefit-ui/SKILL.md), [AI Integration](.agents/
 ## GitHub
 
 `origin`: `https://github.com/evansswork/StyleFit-AI.git`. Perubahan memakai branch `codex/rules-first-foundation`; lihat riwayat commit untuk status pengiriman. Merge, pemilihan hosting, dan deployment publik belum dilakukan.
+
+## Wajah otomatis
+
+Buka Studio 3D → Tubuh → Model → Wajah & rambut → Pilih foto wajah. Pilih potret depan satu orang dengan cahaya merata. Foto diproses dalam tab. Hapus wajah untuk kembali ke model awal. Instalasi npm membutuhkan akses unduh model MediaPipe saat pertama kali. Jika skrip instalasi dinonaktifkan, jalankan `node scripts/prepare-face.mjs` sebelum build.
