@@ -1,12 +1,13 @@
 "use client";
 
+import { BodyScan } from "./body-scan-controls";
 import { FaceControls } from "./face-controls";
 import { useState } from "react";
 import { ArrowCounterClockwiseIcon, PersonIcon, UserIcon } from "@phosphor-icons/react";
-import { dimensions, sampleBody, validDimension, type Measurements } from "./measurements";
+import { dimensions, sampleBody, validDimension } from "./measurements";
 import { useGuestWardrobe } from "../wardrobe/guest-wardrobe";
 
-function Measure({ field }: { field: keyof Measurements }) {
+function Measure({ field }: { field: keyof typeof dimensions }) {
   const { body, setBody } = useGuestWardrobe();
   const { min, max, unit, label } = dimensions[field];
   const [draft, setDraft] = useState<string | null>(null);
@@ -44,6 +45,7 @@ export function BodyControls() {
     </div>
     {!mannequin && <FaceControls />}
     <div key={reset}>
+      <BodyScan />
       <Measure field="height" />
       <Measure field="weight" />
     </div>

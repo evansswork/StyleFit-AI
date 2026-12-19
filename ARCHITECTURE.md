@@ -206,3 +206,9 @@ Foto depan opsional diperkecil di browser. MediaPipe Face Landmarker mendeteksi 
 Saat instalasi, scripts/prepare-face.mjs menyalin runtime WASM dan mengambil model float16 versi 1 dari Google dengan verifikasi SHA-256. Aset publik hasil instalasi tidak masuk Git. Browser memuatnya dari origin aplikasi saat pengguna memilih foto. Pertahankan public/face-runtime pada deployment. Provider rekomendasi tetap nonaktif.
 
 Masker lokal dari kontur MediaPipe memisahkan kulit, mata dan detail alis serta bibir. Shader mengurangi bayangan frekuensi rendah pada foto, membaurkan warna pipi ke tepi dan mengatur kekasaran area mata. Rambut belah tengah memakai sampel di atas dahi bila cukup gelap dan konsisten. Bentuk rambut dan mata mengikuti aset dasar. Tidak ada penyimpanan tambahan di server.
+
+## Proporsi tubuh lokal
+
+MediaPipe Pose Landmarker Lite float16 versi 1 memakai runtime WASM yang sama dengan wajah. Aset diambil saat instalasi dan diperiksa dengan SHA-256. Saat pemindaian, browser mendeteksi hingga dua pose dan menerima satu subjek. Lebar bahu berasal dari jarak landmark. Lebar pinggang dan pinggul memakai median sembilan irisan mask segmentasi di sekitar sumbu tubuh. Posisi pinggul terhadap tinggi siluet memperkirakan proporsi kaki. Rasio acuan adalah heuristik model, belum dikalibrasi terhadap pengukuran fisik.
+
+Hasil awal dan koreksi disimpan di konteks tab. Foto dan mask tidak dikirim atau disimpan di database. Deformasi melintang dibatasi ±18% dan pergeseran panggul ±5% tinggi model. Kedalaman tetap memakai parameter manual. Pakaian dan tubuh memakai koordinat asal yang sama agar koreksi tidak menumpuk.

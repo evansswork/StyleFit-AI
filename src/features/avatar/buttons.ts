@@ -13,8 +13,8 @@ export function placket(shirt: Mesh) {
   let lastFit: PhotoFit | undefined, lastBody = NaN;
   return {
     buttons,
-    update(fit: PhotoFit | undefined, body: number) {
-      if (fit === lastFit && body === lastBody) return;
+    update(fit: PhotoFit | undefined, body: number, refresh = false) {
+      if (!refresh && fit === lastFit && body === lastBody) return;
       lastFit = fit;
       lastBody = body;
       buttons.visible = false;

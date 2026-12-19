@@ -239,3 +239,7 @@ Bandingkan potret bercahaya merata dan dari samping saat model diputar. Periksa 
 ### U31 · Koreksi cahaya dan rambut (belum diuji)
 
 Pilih warna belah tengah sebelum mengunggah foto. Ubah cahaya dari −1 ke +1 EV lalu reset. Pastikan kamera tetap, foto samping mempertahankan koreksi dan foto depan baru mereset cahaya. Pilih Otomatis lalu hapus foto untuk memulihkan warna bawaan. Periksa reset warna manual saat keluar akun.
+
+## U32 · Pindai tubuh (belum diuji)
+
+Coba foto depan utuh di desktop dan HP. Periksa bahu, pinggang, pinggul dan posisi lutut saat memutar model dan berganti pakaian. Koreksi slider, pindah ke stylist, pulihkan hasil lalu hapus. Tinggi dan berat harus tetap ada. Coba foto ramai, terpotong, miring, siluet menyatu, foto rusak dan kegagalan unduh model. Kegagalan dan pembatalan tidak boleh menimpa hasil sebelumnya. Reset saat memuat lalu periksa bahwa foto tidak dikirim dan hasil lama tidak muncul kembali.

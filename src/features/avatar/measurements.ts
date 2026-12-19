@@ -2,10 +2,11 @@ export const dimensions = {
   height: { label: "Tinggi badan", unit: "cm", min: 140, max: 205 },
   weight: { label: "Berat badan", unit: "kg", min: 35, max: 150 },
 } as const;
-export type Measurements = Record<keyof typeof dimensions, number>;
+export type Proportions = Record<"shoulders" | "waist" | "hips" | "legs", number>;
+export type Measurements = Record<keyof typeof dimensions, number> & { scan?: Proportions; initialScan?: Proportions };
 export const sampleBody: Measurements = { height: 172, weight: 65 };
 
-export function validDimension(key: keyof Measurements, value: number) {
+export function validDimension(key: keyof typeof dimensions, value: number) {
   const { min, max } = dimensions[key];
   return Number.isInteger(value) && value >= min && value <= max;
 }

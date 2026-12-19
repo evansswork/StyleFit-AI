@@ -103,3 +103,7 @@ Skill repo: [UI](.agents/skills/stylefit-ui/SKILL.md), [AI Integration](.agents/
 ## Wajah otomatis
 
 Buka Studio 3D → Tubuh → Model → Wajah & rambut → Pilih foto wajah. Pilih potret depan satu orang dengan cahaya merata. Pilih **Tambah foto samping** untuk menyesuaikan kedalaman wajah dari sudut 45° dengan kedua mata terlihat. Mengganti foto depan menghapus koreksi samping. Foto diproses dalam tab. Hapus wajah untuk kembali ke model awal. Instalasi npm membutuhkan akses unduh model MediaPipe saat pertama kali. Jika skrip instalasi dinonaktifkan, jalankan `node scripts/prepare-face.mjs` sebelum build.
+
+## Pindai tubuh
+
+Buka Studio 3D → Ukuran tubuh → Pindai tubuh dari foto. Gunakan foto depan satu orang, kepala dan kaki utuh, tangan terpisah dari badan. Kamera setinggi pinggang dan pakaian pas badan membantu pembacaan. Masukkan tinggi dan berat sendiri. Empat slider mengoreksi perkiraan model, bukan ukuran lingkar badan. Instalasi juga menyiapkan Pose Landmarker Lite di public/face-runtime melalui skrip yang sama dengan wajah.

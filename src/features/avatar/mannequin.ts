@@ -4,7 +4,7 @@ import { chestEase, neckband, tuckNeck } from "./collar";
 import { drape } from "./drape";
 import { Float32BufferAttribute, LatheGeometry, Mesh, MeshStandardMaterial, Vector2, type Group } from "three";
 import type { PhotoFit } from "../photo/analyze";
-import { shapeInfluence } from "./measurements";
+import { shapeInfluence, type Proportions } from "./measurements";
 
 // Smooth elliptical sections fitted to the collar of the studio mannequin.
 // Each section describes height, half-width, front and back in millimetres.
@@ -37,6 +37,8 @@ function bust(material: MeshStandardMaterial) {
 export function prepareMannequin(subject: Group) {
   const porcelain = new MeshStandardMaterial({ color: 0xeeeef0, roughness: 0.46 });
   const skins: Array<{ mesh: Mesh; original: Mesh["material"] }> = [];
+  let scan: Proportions | undefined;
+  let changed = false;
   const deformers: Array<(amount: number, fits: Map<string, PhotoFit>) => void> = [];
   for (const part of subject.children) {
     const mesh = part.getObjectByProperty("isMesh", true);
@@ -101,13 +103,14 @@ export function prepareMannequin(subject: Group) {
     const normals = mesh.geometry.getAttribute("normal");
     let settle: ReturnType<typeof gravityMesh> | undefined;
     let offsets: Float32Array | undefined;
+    let recalculated = false;
     let previousShape = "";
     let previousBody = NaN;
     deformers.push((amount, fits) => {
       const fit = fits.get(part.name);
       const shape = fit ? [fit.cut, fit.width, fit.length, fit.waist, fit.flare, fit.curve,
         fit.shoulder, fit.sleeve, fit.cuff, fit.fabric, fit.folds].join("/") : "";
-      if (shape === previousShape && amount === previousBody) return;
+      if (!changed && shape === previousShape && amount === previousBody) return;
       if (fit) {
         offsets ??= new Float32Array(base.length);
         const bend = drape(fit);
@@ -123,15 +126,40 @@ export function prepareMannequin(subject: Group) {
         target.array[i] = base[i] + amount * delta[i];
         target.array[i + 1] = base[i + 1];
         target.array[i + 2] = base[i + 2] + amount * delta[i + 2];
+        if (scan) {
+          const x = rest[i]+.017, y = rest[i+1];
+          if (y > .13 && y < 1.54) {
+            // Blend adjacent anatomical sections in the shared rest pose.
+            // Remove the existing weight contribution only on the photographed axis.
+            const band = (lo: number, hi: number) => {
+              const t = Math.min(1, Math.max(0,(y-lo)/(hi-lo)));
+              return t*t*(3-2*t);
+            };
+            const upper = band(1.12,1.4);
+            const lower = band(.94,1.12);
+            const mid = scan.hips + lower*(scan.waist-scan.hips);
+            const width = (mid+upper*(scan.shoulders-mid))*.01;
+            const torso = band(.42,.92)*(1-band(1.43,1.54));
+            const arm = Math.max(0,Math.min(1,(Math.abs(x)-.18)/.055))*band(.65,.84);
+            const lateral = width*(1-arm)+Math.max(width,scan.shoulders*.01)*arm;
+            target.array[i] += torso*(x*lateral/scale.x - amount*delta[i]);
+            // Move the pelvis, tapering to zero at shoes and collar.
+            target.array[i+1] += .0178*scan.legs*band(.13,.94)*(1-band(.94,1.45))/scale.y;
+          }
+        }
         if (!fit || !offsets) continue;
         target.array[i] += offsets[i] * (1 + amount) / scale.x;
         target.array[i + 1] += offsets[i + 1] / scale.y;
         target.array[i + 2] += offsets[i + 2] * (1 + amount) / scale.z;
       }
-      if (fit) {
-        if (!previousShape) mesh.geometry.deleteAttribute("normal");
+      if (fit || scan) {
+        if (!recalculated) mesh.geometry.deleteAttribute("normal");
         mesh.geometry.computeVertexNormals();
-      } else if (previousShape) mesh.geometry.setAttribute("normal", normals);
+        recalculated = true;
+      } else if (recalculated) {
+        mesh.geometry.setAttribute("normal", normals);
+        recalculated = false;
+      }
       previousShape = shape;
       previousBody = amount;
       target.needsUpdate = true;
@@ -147,14 +175,16 @@ export function prepareMannequin(subject: Group) {
   const trim = placket(shirt);
   subject.add(head, collar.band, trim.buttons);
   return {
-    apply(mannequin: boolean, fullness: number, fits: Map<string, PhotoFit>) {
+    apply(mannequin: boolean, fullness: number, fits: Map<string, PhotoFit>, next?: Proportions) {
+      changed = scan !== next;
+      scan = next;
       portrait.visible = !mannequin;
       head.visible = mannequin;
       const fit = fits.get("Tee");
       collar.update(inner.visible ? inner : tee, (fit?.collar ?? 0) * .25, fit?.collarColor);
       for (const { mesh, original } of skins) mesh.material = mannequin ? porcelain : original;
       for (const deform of deformers) deform(fullness, fits);
-      trim.update(fits.get("Shirt"), fullness);
+      trim.update(fits.get("Shirt"), fullness, changed);
     },
     dispose() {
       for (const { mesh, original } of skins) mesh.material = original;
